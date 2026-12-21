@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>FonoQuest Ilha — Protótipo v6</title>
+<title>FonoQuest Ilha — Protótipo v7</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#0b5f9e;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 #wrap{position:relative;width:min(100vw,56.25vh);height:100vh;height:100dvh;margin:auto;background:#1593d6}
@@ -14,9 +14,9 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 .panel h2{margin:0 0 8px;font-size:20px}.panel p{margin:6px 0;line-height:1.35}
 .btn{display:block;width:100%;margin:8px 0;padding:13px;border:3px solid #0b1728;border-radius:14px;background:#ffd166;font-weight:800;font-size:16px;cursor:pointer;color:#213047}
 .btn:disabled{opacity:.45}.btn.alt{background:#bfe8ff}.hidden{display:none!important}
-#toast{position:absolute;top:118px;left:50%;transform:translateX(-50%);background:#14243add;color:#fff;padding:9px 14px;border-radius:999px;font-weight:800;z-index:4;pointer-events:none;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+#toast{position:absolute;top:164px;left:50%;transform:translateX(-50%);background:#14243add;color:#fff;padding:9px 14px;border-radius:999px;font-weight:800;z-index:4;pointer-events:none;white-space:nowrap;max-width:60%;overflow:hidden;text-overflow:ellipsis}
 
-.hudbtn{position:absolute;z-index:7;border:4px solid #0b1728;border-radius:999px;color:#fff;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #0b1728;min-width:64px;min-height:64px;font-size:15px;padding:10px 14px}
+body.menuOpen .hudbtn{display:none!important}.hudbtn{position:absolute;z-index:7;border:4px solid #0b1728;border-radius:999px;color:#fff;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #0b1728;min-width:64px;min-height:64px;font-size:15px;padding:10px 14px}
 #actBtn{left:12px;bottom:calc(118px + env(safe-area-inset-bottom));background:#e75480;font-size:24px}
 #dodgeBtn{right:12px;bottom:calc(118px + env(safe-area-inset-bottom));background:#2563eb}
 #pickBtn{right:12px;bottom:calc(196px + env(safe-area-inset-bottom));background:#b45309;max-width:62%}
@@ -25,7 +25,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 #levelSel{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .lvl{width:52px;height:52px;border-radius:16px;border:3px solid #0b1728;background:#fff3d6;color:#213047;font-weight:900;font-size:18px;cursor:pointer}
 .lvl.sel{background:#ffd166;outline:4px solid #fff}.lvl:disabled{opacity:.35}
-</style></head><body><div id="wrap">
+</style></head><body class="menuOpen"><div id="wrap">
 <canvas id="cv" width="540" height="960"></canvas><div id="toast" class="hidden"></div>
 <div id="menu" class="ov"><h1>🏝️ Escolha o assunto</h1>
 <p><b>Qual assunto você vai jogar?</b><br>Mesma ilha e mesmo boneco com espada. Muda o assunto: recursos, casos e chefe.</p>
@@ -33,7 +33,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 <button class="mode" id="mFisio">🦴 FISIOTERAPIA — COLUNA<small>Espaço Realinhar — Vértebras, Discos, Core e Postura. Escoliose, Schroth, RPG e bandeiras vermelhas. Jogo educativo, sem prescrição.</small></button>
 <div><b>🗺️ Nível</b><div id="levelSel"></div><p id="levelInfo"></p></div>
 <p>👆 Arraste para andar ou toque onde quer ir. Encoste para cortar com a espada.</p></div>
-<div id="panel" class="panel hidden"></div><button id="helpBtn" class="hudbtn" title="Regras">? Regras</button><button id="actBtn" class="hudbtn">⛺</button><button id="dodgeBtn" class="hudbtn">💨 Esquiva</button><button id="pickBtn" class="hudbtn hidden">⚔️ Pegar espada</button><button id="toMenu" style="position:absolute;top:158px;right:10px;z-index:4;border:3px solid #0b1728;border-radius:999px;background:#14243add;color:#fff;font-weight:900;padding:8px 12px;cursor:pointer">☰ Assunto</button>
+<div id="panel" class="panel hidden"></div><button id="helpBtn" class="hudbtn" title="Regras">? Regras</button><button id="actBtn" class="hudbtn">⛺</button><button id="dodgeBtn" class="hudbtn">💨 Esquiva</button><button id="pickBtn" class="hudbtn hidden">⚔️ Pegar espada</button><button id="toMenu" class="hudbtn" style="position:absolute;top:158px;right:10px;z-index:4;border:3px solid #0b1728;border-radius:999px;background:#14243add;color:#fff;font-weight:900;padding:8px 12px;cursor:pointer">☰ Assunto</button>
 </div>
 <script>
 'use strict';
@@ -134,7 +134,7 @@ document.querySelectorAll('[data-lvl]').forEach(b=>b.onclick=()=>{selLevel=+b.da
 function makeSword(rarity,level){rarity=Math.max(0,Math.min(3,rarity));const base=6+level*3;
 return{name:(S?SWORD_NAMES[S.mode][Math.min(4,rarity+ (level>3?1:0))]:'Espada'),rarity,dmg:Math.round(base*RAR[rarity].mult),spd:+(0.9+rarity*0.12).toFixed(2),color:RAR[rarity].c,len:48+rarity*9}}
 function swordScore(sw){return sw.dmg*sw.spd}
-function equipSword(sw,why){S.sword=sw;S.hero.dmg=sw.dmg;S.hero.atkSpd=sw.spd;toast('⚔️ '+sw.name+' ('+RAR[sw.rarity].n+') dano '+sw.dmg+(why?' — '+why:''));snd(920,.3,'triangle',.09)}
+function equipSword(sw,why){S.sword=sw;S.hero.dmg=sw.dmg+(S.hero.bonusDmg||0);S.hero.atkSpd=sw.spd;toast('⚔️ '+sw.name+' ('+RAR[sw.rarity].n+') dano '+sw.dmg+(why?' — '+why:''));snd(920,.3,'triangle',.09)}
 function spawnDrop(px,py,forceR){const roll=Math.random();let r=forceR!=null?forceR:(roll<.55?0:roll<.82?1:roll<.95?2:3);
 if(S.level>=4&&Math.random()<.25)r=Math.min(3,r+1);const sw=makeSword(r,S.level);
 S.drops.push({x:Math.max(55,Math.min(485,px)),y:Math.max(120,Math.min(830,py)),sword:sw,t:0,life:45});
@@ -143,89 +143,102 @@ float('⚔️ Drop '+RAR[r].n+'!',px,py-70,RAR[r].c);return sw}
 let S=null,last=performance.now(),AC=null,pointer=null,target=null,joy=null;
 function snd(f,d=.12,type='square',v=.05){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hidden'),2800)}
-function newGame(mode,level){const M=MODES[mode];level=Math.max(1,Math.min(unlocked(mode),level||selLevel||1));S={mode,M,level,L:LEVELS[level-1],t:0,paused:false,over:false,zone:2,ng:level-1,drops:[],respawnQ:[],usedCases:[],lastCase:-1,coins:0,kills:0,collects:0,caseIdx:0,casesOk:0,combo:0,comboT:0,eventT:38,chestT:24,
-hero:{x:285,y:775,vx:0,vy:0,hp:100,maxhp:100,en:20,maxen:20,lv:1,xp:0,walk:0,face:1,swing:0,cool:0,inv:0,dmg:6,atkSpd:1,speed:190,dodgeT:0,dodgeCool:0},sword:null,
+function newGame(mode,level){const M=MODES[mode];level=Math.max(1,Math.min(unlocked(mode),level||selLevel||1));S={mode,M,level,L:LEVELS[level-1],t:0,paused:false,over:false,zone:1,ng:level-1,drops:[],respawnQ:[],usedCases:[],lastCase:-1,coins:0,kills:0,collects:0,caseIdx:0,casesOk:0,casesAsked:0,caseQueue:[],pendingLv:0,deaths:0,objectives:0,questKills:0,combo:0,comboT:0,eventT:38,chestT:24,
+hero:{x:285,y:775,vx:0,vy:0,hp:120,maxhp:120,en:30,maxen:30,lv:1,xp:0,walk:0,face:1,swing:0,cool:0,inv:0,dmg:6,bonusDmg:0,atkSpd:1,speed:205,dodgeT:0,dodgeCool:0},sword:null,
 res:{},tool:0,builds:[0,0,0],skills:[],nodes:[],mobs:[],parts:[],floats:[],projs:[],zones:[],boss:null,nearGate:0,nearTent:false};
-M.res.forEach(r=>S.res[r.k]=0);S.sword=makeSword(0,level);S.hero.dmg=S.sword.dmg;spawnNodes();spawnMobs();$('menu').classList.add('hidden');$('panel').classList.add('hidden');
+M.res.forEach(r=>S.res[r.k]=0);S.sword=makeSword(0,level);S.hero.dmg=S.sword.dmg;spawnNodes();spawnMobs();document.body.classList.remove('menuOpen');$('menu').classList.add('hidden');$('panel').classList.add('hidden');
 toast('Nível '+level+': '+S.L.name+' — '+M.title);setTimeout(()=>{if(S&&!S.over)toast('⚔️ Encoste p/ cortar. Monstros machucam de verdade!')},2900)}
-function spawnNodes(){S.nodes=[];const spots=S.L.spots;
-spots.forEach((p,i)=>{const r=S.M.res[(i+S.level)%4],hp=3+(i>9?4:i>4?2:0)+S.level;S.nodes.push({x:p[0],y:p[1],r,hp,max:hp,alive:true,resp:0,zone:p[1]<345?2:1,shake:0})})}
-function mobCap(z){return [3,4,5][z]+Math.min(2,S.level-1)}
+function spawnNodes(){S.nodes=[];const spots=[...S.L.spots];
+[[75,705],[155,795],[235,700],[320,795],[400,700],[470,790]].forEach(p=>{if(Math.hypot(p[0]-S.L.tent[0],p[1]-S.L.tent[1])>105)spots.push(p)});
+const perZone=[0,0,0];
+spots.forEach(p=>{const zone=p[1]>=640?0:p[1]>=360?1:2;const r=S.M.res[(perZone[zone]++)%4];const hp=18+zone*10+S.level*3;S.nodes.push({x:p[0],y:p[1],r,hp,max:hp,alive:true,resp:0,zone,shake:0})})}
+function mobCap(z){return [2,3,4][z]+(S.level>=4?1:0)}
 function spawnMobs(){S.mobs=[];for(let z=0;z<3;z++)for(let i=0;i<mobCap(z);i++)addMob(z)}
-function addMob(zone){const types=['chase','shooter','flee','tank','chase'];const ty=types[Math.floor(Math.random()*types.length)];
+function addMob(zone){const types=['chase','shooter','chase','tank','flee'];const ty=types[(S.mobs.filter(m=>m.zone===zone).length+zone)%types.length];
 const y=zone===0?685+Math.random()*140:zone===1?405+Math.random()*195:95+Math.random()*215;
-const hp=Math.round(((ty==='tank'?85:ty==='flee'?24:42)+zone*16)*(1+(S.level-1)*.35));
+const hp=Math.round(((ty==='tank'?95:ty==='flee'?28:48)+zone*16)*(1+(S.level-1)*.3));
 let mx=70+Math.random()*400;for(let k=0;k<8&&(Math.hypot(mx-S.L.tent[0],y-S.L.tent[1])<190||Math.hypot(mx-S.hero.x,y-S.hero.y)<150);k++){mx=70+Math.random()*400}
 S.mobs.push({x:mx,y,zone,ty,name:S.M.mobs[types.indexOf(ty)%4],hp,max:hp,t:Math.random()*9,shoot:2.2,hit:0})}
-function costTool(){const n=S.tool;return n>=3?null:{a:8+n*8+S.level*2,b:6+n*7+S.level*2,c:4+n*6+S.level}}
-function costGate(z){const k=S.level;return z===1?{a:10+k*3,b:8+k*2}: {a:14+k*3,b:12+k*3,c:10+k*2}}
-function canPay(c){const r=S.M.res;return(!c.a||S.res[r[0].k]>=c.a)&&(!c.b||S.res[r[1].k]>=c.b)&&(!c.c||S.res[r[2].k]>=c.c)}
-function pay(c){const r=S.M.res;if(c.a)S.res[r[0].k]-=c.a;if(c.b)S.res[r[1].k]-=c.b;if(c.c)S.res[r[2].k]-=c.c}
-function costTxt(c){const r=S.M.res;let s=[];if(c.a)s.push(r[0].i+c.a+' '+r[0].n);if(c.b)s.push(r[1].i+c.b+' '+r[1].n);if(c.c)s.push(r[2].i+c.c+' '+r[2].n);return s.join(' + ')}
+function costTool(){const n=S.tool;return n>=3?null:{a:7+n*6+S.level*2,b:6+n*5+S.level*2,c:4+n*5+S.level,coins:30+n*35}}
+function costGate(z){const k=S.level;return z===1?{a:8+k*2,b:6+k*2}:{a:12+k*3,b:10+k*3,c:8+k*2,d:6+k*2}}
+function canPay(c){const r=S.M.res;return(!c.a||S.res[r[0].k]>=c.a)&&(!c.b||S.res[r[1].k]>=c.b)&&(!c.c||S.res[r[2].k]>=c.c)&&(!c.d||S.res[r[3].k]>=c.d)&&(!c.coins||S.coins>=c.coins)}
+function pay(c){const r=S.M.res;if(c.a)S.res[r[0].k]-=c.a;if(c.b)S.res[r[1].k]-=c.b;if(c.c)S.res[r[2].k]-=c.c;if(c.d)S.res[r[3].k]-=c.d;if(c.coins)S.coins-=c.coins}
+function costTxt(c){const r=S.M.res;let s=[];if(c.a)s.push(r[0].i+c.a+' '+r[0].n);if(c.b)s.push(r[1].i+c.b+' '+r[1].n);if(c.c)s.push(r[2].i+c.c+' '+r[2].n);if(c.d)s.push(r[3].i+c.d+' '+r[3].n);if(c.coins)s.push('🪙'+c.coins);return s.join(' + ')}
 function float(t,x,y,c){S.floats.push({txt:t,x,y,color:c||'#fff',life:1.1})}
 function burst(x,y,c,n){for(let i=0;i<(n||10);i++)S.parts.push({x,y,vx:(Math.random()-.5)*220,vy:(Math.random()-.7)*220,life:.55,r:3+Math.random()*5,color:c})}
-function gainXP(n){const h=S.hero;h.xp+=n;if(h.xp>=h.lv*30){h.xp-=h.lv*30;h.lv++;levelUp()}}
+function gainXP(n){const h=S.hero;h.xp+=n;while(h.xp>=h.lv*45){h.xp-=h.lv*45;h.lv++;S.pendingLv++}if(S.pendingLv&&!S.paused)levelUp()}
 function panel(html){S.paused=true;const p=$('panel');p.innerHTML=html;p.classList.remove('hidden')}
-function closePanel(){$('panel').classList.add('hidden');if(S)S.paused=false}
-function levelUp(){snd(880,.25,'triangle',.08);const opts=[['❤️ +25 Vida máxima e cura total',()=>{S.hero.maxhp+=25;S.hero.hp=S.hero.maxhp}],['⚔️ +4 Dano da espada',()=>S.hero.dmg+=4],['👟 +15% Velocidade e +6 Energia',()=>{S.hero.speed*=1.15;S.hero.maxen+=6;S.hero.en=S.hero.maxen}]];
+function closePanel(){$('panel').classList.add('hidden');if(!S)return;if(document.body.classList.contains('menuOpen')){S.paused=true;return}S.paused=false;
+if(S.pendingLv){levelUp();return}if(S.caseQueue.length&&!S.over){openCase(S.caseQueue.shift())}}
+function levelUp(){if(!S.pendingLv)return;S.pendingLv--;snd(880,.25,'triangle',.08);const opts=[['❤️ +25 Vida máxima e cura total',()=>{S.hero.maxhp+=25;S.hero.hp=S.hero.maxhp}],['⚔️ +4 Dano da espada',()=>{S.hero.bonusDmg+=4;S.hero.dmg=S.sword.dmg+S.hero.bonusDmg}],['👟 +15% Velocidade e +6 Energia',()=>{S.hero.speed*=1.15;S.hero.maxen+=6;S.hero.en=S.hero.maxen}]];
 panel('<h2>⭐ Nível '+S.hero.lv+'! Escolha 1 habilidade</h2>'+opts.map((o,i)=>'<button class="btn" data-lv="'+i+'">'+o[0]+'</button>').join(''));
 document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{opts[+b.dataset.lv][1]();S.skills.push(opts[+b.dataset.lv][0]);closePanel();toast('Habilidade aprendida!')})}
 function pickCase(){const bank=S.M.cases;if(S.usedCases.length>=bank.length)S.usedCases=S.lastCase>=0?[S.lastCase]:[];
 const want=Math.min(5,S.level+Math.floor(S.casesOk/4));let best=null,bestScore=1e9;
 bank.forEach((c,i)=>{if(S.usedCases.includes(i))return;const diff=1+Math.floor(i/6);const score=Math.abs(diff-want)*10+Math.random()*6;if(score<bestScore){bestScore=score;best=i}});
 S.usedCases.push(best);S.lastCase=best;return bank[best]}
-function openCase(reason){const c=pickCase();const diff=1+Math.floor(S.lastCase/6);
-panel('<h2>🩺 '+(diff>=4?'Caso clínico difícil':diff>=3?'Caso clínico':'Pergunta')+' — Nível '+S.level+'</h2><p>'+(reason||'')+'</p><p><b>'+c[0]+'</b></p>'+[1,2,3].map(i=>'<button class="btn alt" data-case="'+(i-1)+'">'+c[i]+'</button>').join('')+'<p><small>Sem repetir até esgotar o banco ('+S.usedCases.length+'/'+S.M.cases.length+'). Acertar: escolha espada, vida ou velocidade.</small></p>');
-document.querySelectorAll('[data-case]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.case===c[4];
+function queueCase(reason){if(!S||S.over||S.casesAsked+S.caseQueue.length>=10)return;if(S.paused||document.body.classList.contains('menuOpen')){S.caseQueue.push(reason)}else openCase(reason)}
+function openCase(reason){if(S.casesAsked>=10){toast('🩺 Casos do nível completos!');return}S.casesAsked++;const c=pickCase();const diff=1+Math.floor(S.lastCase/6);
+const opts=[0,1,2].map(i=>({t:c[i+1],ok:i===c[4]}));for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+panel('<h2>🩺 '+(diff>=4?'Caso clínico difícil':diff>=3?'Caso clínico':'Pergunta')+' — Nível '+S.level+'</h2><p>'+(reason||'')+'</p><p><b>'+c[0]+'</b></p>'+opts.map((o,i)=>'<button class="btn alt" data-case="'+i+'">'+'ABC'[i]+') '+o.t+'</button>').join('')+'<p><small>Caso '+S.casesAsked+'/10 do nível · sem repetir. Acertar: escolha espada, vida ou velocidade.</small></p>');
+document.querySelectorAll('[data-case]').forEach(b=>b.onclick=()=>{const ok=opts[+b.dataset.case].ok;
 if(!ok){snd(180,.3,'sawtooth',.06);panel('<h2>❌ Não foi dessa vez</h2><p>'+c[5]+'</p><p>Sem punição dura.</p><button class="btn" id="okCase">Continuar</button>');$('okCase').onclick=closePanel;return}
 S.casesOk++;S.hero.en=S.hero.maxen;snd(990,.3,'triangle',.09);
 panel('<h2>✅ Correto!</h2><p>'+c[5]+'</p><p><b>Escolha sua recompensa:</b></p><button class="btn" data-rw="sword">⚔️ Espada melhor</button><button class="btn" data-rw="life">❤️ +25 vida máxima e cura</button><button class="btn" data-rw="speed">👟 +12% velocidade</button>');
 document.querySelectorAll('[data-rw]').forEach(rb=>rb.onclick=()=>{const k=rb.dataset.rw;
-if(k==='sword'){const cur=S.sword.rarity;equipSword(makeSword(Math.min(3,cur+(Math.random()<.4?1:0)),S.level+1),'recompensa do caso')}
+if(k==='sword'){const cand=makeSword(Math.min(3,S.sword.rarity+(Math.random()<.5?1:0)),S.level+1);
+if(swordScore(cand)>swordScore(S.sword))equipSword(cand,'recompensa do caso');
+else{S.coins+=45;S.hero.bonusDmg+=2;S.hero.dmg=S.sword.dmg+S.hero.bonusDmg;toast('⚔️ Espada já no topo: +45🪙 e +2 dano permanente')}}
 else if(k==='life'){S.hero.maxhp+=25;S.hero.hp=S.hero.maxhp;toast('❤️ Vida máxima '+S.hero.maxhp)}
 else{S.hero.speed=Math.round(S.hero.speed*1.12);toast('👟 Velocidade '+S.hero.speed)}
 closePanel()})})}
-function openTent(){const tc=costTool();let h='<h2>⛺ Barraca — '+S.M.npc+'</h2><p>⚔️ '+S.sword.name+' ('+RAR[S.sword.rarity].n+', dano '+S.hero.dmg+', vel. '+S.sword.spd+') · 🪙 '+S.coins+'</p>';
-if(tc){const c=S.discount?{a:Math.ceil((tc.a||0)*.7),b:Math.ceil((tc.b||0)*.7),c:Math.ceil((tc.c||0)*.7)}:tc;
+function openTent(){if(!S.nearTent){toast('⛺ Chegue perto da barraca para usar');return}const tc=costTool();let h='<h2>⛺ Barraca — '+S.M.npc+'</h2><p>⚔️ '+S.sword.name+' ('+RAR[S.sword.rarity].n+', dano '+S.hero.dmg+', vel. '+S.sword.spd+') · 🪙 '+S.coins+'</p>';
+if(tc){const c=S.discount?{a:Math.ceil((tc.a||0)*.7),b:Math.ceil((tc.b||0)*.7),c:Math.ceil((tc.c||0)*.7),coins:Math.ceil((tc.coins||0)*.7)}:tc;
 h+='<button class="btn" id="upTool" '+(canPay(c)?'':'disabled')+'>Melhorar p/ '+S.M.tools[S.tool+1]+'<br><small>'+costTxt(c)+(S.discount?' (desconto do caso!)':'')+'</small></button>'}
 else h+='<p>Melhoria da barraca no máximo — busque drops melhores!</p>';
-S.M.builds.forEach((b,i)=>{const lvl=S.builds[i],cost=15+lvl*15;h+='<button class="btn alt" data-build="'+i+'" '+(lvl>=3||S.coins<cost?'disabled':'')+'>'+b+' Nv.'+lvl+'/3 — 🪙'+cost+'<br><small>'+['Cura perto da barraca','+20 vida máxima','Coleta +1 recurso'][i]+'</small></button>'});
-h+='<button class="btn" id="restBtn">Descansar (caso clínico = energia+vida)</button><button class="btn alt" id="closeBtn">Voltar ao jogo</button>';
+S.M.builds.forEach((b,i)=>{const lvl=S.builds[i],cost=40+lvl*35;h+='<button class="btn alt" data-build="'+i+'" '+(lvl>=3||S.coins<cost?'disabled':'')+'>'+b+' Nv.'+lvl+'/3 — 🪙'+cost+'<br><small>'+['Cura perto da barraca','+20 vida máxima','Coleta +1 recurso'][i]+'</small></button>'});
+const food=S.M.res[3];h+='<button class="btn" id="restBtn">😴 Descansar grátis (energia cheia + cura)</button>';
+h+='<button class="btn alt" id="eatBtn" '+(S.res[food.k]>=5?'':'disabled')+'>'+food.i+' Usar 5 '+food.n+' — cura 45 + energia</button>';
+if(S.casesAsked<10)h+='<button class="btn alt" id="caseBtn">🩺 Responder caso opcional ('+S.casesAsked+'/10)</button>';
+h+='<button class="btn alt" id="closeBtn">Voltar ao jogo</button>';
 panel(h);
-const up=$('upTool');if(up)up.onclick=()=>{const c=S.discount?{a:Math.ceil((tc.a||0)*.7),b:Math.ceil((tc.b||0)*.7),c:Math.ceil((tc.c||0)*.7)}:tc;pay(c);S.discount=false;S.tool++;equipSword(makeSword(Math.min(3,S.tool),S.level),'melhoria da barraca');snd(760,.35,'triangle',.09);burst(S.hero.x,S.hero.y-40,'#ffd166',24);closePanel();toast('⚔️ Nova espada: '+S.M.tools[S.tool])};
-document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{const i=+b.dataset.build,cost=15+S.builds[i]*15;S.coins-=cost;S.builds[i]++;if(i===1){S.hero.maxhp+=20;S.hero.hp+=20}snd(660,.3,'triangle',.08);openTent()});
-$('restBtn').onclick=()=>openCase(S.M.npc+': “Descansa e pensa neste caso.”');
+const up=$('upTool');if(up)up.onclick=()=>{const c=S.discount?{a:Math.ceil((tc.a||0)*.7),b:Math.ceil((tc.b||0)*.7),c:Math.ceil((tc.c||0)*.7),coins:Math.ceil((tc.coins||0)*.7)}:tc;pay(c);S.discount=false;S.tool++;equipSword(makeSword(Math.min(3,S.tool),S.level),'melhoria da barraca');snd(760,.35,'triangle',.09);burst(S.hero.x,S.hero.y-40,'#ffd166',24);closePanel();toast('⚔️ Nova espada: '+S.M.tools[S.tool])};
+document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{const i=+b.dataset.build,cost=40+S.builds[i]*35;S.coins-=cost;S.builds[i]++;if(i===1){S.hero.maxhp+=20;S.hero.hp+=20}snd(660,.3,'triangle',.08);openTent()});
+$('restBtn').onclick=()=>{S.hero.en=S.hero.maxen;S.hero.hp=Math.min(S.hero.maxhp,S.hero.hp+35);snd(660,.3,'triangle',.08);closePanel();toast('😴 Descansou! Energia cheia')};
+const eb=$('eatBtn');if(eb)eb.onclick=()=>{const f=S.M.res[3];if(S.res[f.k]>=5){S.res[f.k]-=5;S.hero.hp=Math.min(S.hero.maxhp,S.hero.hp+45);S.hero.en=S.hero.maxen;openTent()}};
+const cb=$('caseBtn');if(cb)cb.onclick=()=>openCase(S.M.npc+' pede ajuda:');
 $('closeBtn').onclick=closePanel}
-function openGate(z){const c=costGate(z);panel('<h2>🚧 '+(z===1?'Floresta':'Portal do Chefe')+' bloqueada</h2><p>Para abrir precisa: <b>'+costTxt(c)+'</b></p><p>Você tem: '+S.M.res.map(r=>r.i+S.res[r.k]).join(' ')+'</p>'+(z===2&&S.tool<2?'<p>⚠️ Recomendado espada nível 2+ antes do chefe.</p>':'')+'<button class="btn" id="gateBtn" '+(canPay(c)?'':'disabled')+'>Abrir área</button><button class="btn alt" id="gateClose">Voltar</button>');
+function openGate(z){const c=costGate(z);const reqOk=z===1||(S.tool>=2&&S.questKills>=6);
+panel('<h2>🚧 '+(z===1?'Floresta':'Portal do Chefe')+' bloqueada</h2><p>Para abrir precisa: <b>'+costTxt(c)+'</b></p><p>Você tem: '+S.M.res.map(r=>r.i+S.res[r.k]).join(' ')+'</p>'+(z===2?'<p>🎯 Requisitos: espada nível 2 ('+Math.min(2,S.tool)+'/2) · derrotar 6 monstros da floresta ('+Math.min(6,S.questKills)+'/6)</p>':'')+'<button class="btn" id="gateBtn" '+(canPay(c)&&reqOk?'':'disabled')+'>Abrir área</button><button class="btn alt" id="gateClose">Voltar</button>');
 $('gateBtn').onclick=()=>{pay(c);S.zone=z+1;snd(520,.4,'triangle',.09);closePanel();toast(z===1?'🌲 Floresta aberta! Monstros mais fortes.':'🌀 Portal aberto! O chefe aguarda...');if(z===2)spawnBoss()};
 $('gateClose').onclick=closePanel}
-function spawnBoss(){S.boss={x:S.L.portal[0],y:150,hp:420+(S.level-1)*180,max:420+(S.level-1)*180,t:0,phase:1,tele:[],teleT:3,sumT:9,hit:0};toast('👹 '+S.M.boss+' apareceu! Desvie dos círculos vermelhos!')}
-function die(){const h=S.hero;S.M.res.forEach(r=>S.res[r.k]=Math.floor(S.res[r.k]*.7));h.hp=h.maxhp;h.en=h.maxen;h.x=S.L.tent[0]+40;h.y=775;h.vx=h.vy=0;target=null;snd(140,.6,'sawtooth',.08);
+function spawnBoss(){S.boss={x:S.L.portal[0],y:150,hp:540+(S.level-1)*220,max:540+(S.level-1)*220,t:0,phase:1,tele:[],teleT:3,sumT:9,hit:0};toast('👹 '+S.M.boss+' apareceu! Desvie dos círculos vermelhos!')}
+function die(){S.deaths++;const h=S.hero;S.M.res.forEach(r=>S.res[r.k]=Math.floor(S.res[r.k]*.7));h.hp=h.maxhp;h.en=h.maxen;h.x=S.L.tent[0]+40;h.y=775;h.vx=h.vy=0;target=null;snd(140,.6,'sawtooth',.08);
 panel('<h2>💀 Você caiu!</h2><p>Acordou na barraca e perdeu 30% dos recursos. Melhore a espada, descanse e tente de novo — o chefe não perdoa.</p><button class="btn" id="dieOk">Levantar</button>');$('dieOk').onclick=closePanel}
 function win(){S.over=true;saveUnlock(S.mode,S.level+1);const mins=Math.max(1,Math.round(S.t/60));
 const reward=makeSword(S.level>=4?3:2,S.level);equipSword(reward,'recompensa do chefe');
 panel('<h2>🏆 Nível '+S.level+' vencido!</h2><p>'+S.M.boss+' derrotado · Tempo ~'+mins+' min · Casos certos '+S.casesOk+'</p><p>⚔️ Ganhou <b>'+reward.name+' ('+RAR[reward.rarity].n+', dano '+reward.dmg+')</b></p>'+(S.level<5?'<p>🗺️ Desbloqueou o Nível '+(S.level+1)+': '+LEVELS[S.level].name+' — mapa novo, monstros e perguntas mais difíceis!</p><button class="btn" id="nextBtn">▶ Próximo nível</button>':'<p>👑 Você venceu os 5 níveis!</p>')+'<button class="btn alt" id="againBtn">Repetir nível</button><button class="btn alt" id="menuBtn">Trocar assunto/nível</button>');
 const nb=$('nextBtn');if(nb)nb.onclick=()=>{selLevel=S.level+1;newGame(S.mode,S.level+1)};
 $('againBtn').onclick=()=>newGame(S.mode,S.level);
-$('menuBtn').onclick=()=>{closePanel();refreshMenu();$('menu').classList.remove('hidden');S=null}}
+$('menuBtn').onclick=()=>{$('panel').classList.add('hidden');document.body.classList.add('menuOpen');refreshMenu();$('menu').classList.remove('hidden');S=null}}
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
-function hurtHero(d){const h=S.hero;if(h.inv>0||S.over)return;h.hp-=d;h.inv=.7;S.combo=0;float('-'+d,h.x,h.y-70,'#ff5a5a');burst(h.x,h.y-30,'#ff5a5a',8);snd(160,.18,'sawtooth',.07);if(h.hp<=0)die()}
+function hurtHero(d){const h=S.hero;if(h.inv>0||S.over)return;h.hp-=d;h.inv=1;S.combo=0;float('-'+d,h.x,h.y-70,'#ff5a5a');burst(h.x,h.y-30,'#ff5a5a',8);snd(160,.18,'sawtooth',.07);if(h.hp<=0)die()}
 function swingAt(tx,ty){const h=S.hero;if(h.cool>0)return;h.cool=.42/(h.atkSpd||1);h.swing=.28;h.face=tx>=h.x?1:-1;snd(520+Math.random()*160,.09,'square',.035)}
-function hitNode(n){const h=S.hero;if(h.en<1){toast('⚡ Sem '+S.M.energy+'! Volte à barraca ⛺');return}h.en--;n.hp--;n.shake=.25;swingAt(n.x,n.y);
-const crit=Math.random()<.15;if(crit)n.hp--;float(crit?'CRÍTICO!':'✦',n.x,n.y-55,crit?'#ffd166':'#fff');burst(n.x,n.y-30,n.r.c,7);snd(300+Math.random()*200,.1,'square',.05);
-if(n.hp<=0){n.alive=false;n.resp=28;const got=2+(S.builds[2]>0?1:0)+(Math.random()<.3?1:0);S.res[n.r.k]+=got;S.collects++;S.combo++;S.comboT=4;
-float('+'+got+' '+n.r.i,n.x,n.y-70,n.r.c);burst(n.x,n.y-30,n.r.c,16);gainXP(6);snd(740,.16,'triangle',.07);
-if(S.combo>0&&S.combo%5===0){S.coins+=5;float('COMBO x'+S.combo+' +5🪙',h.x,h.y-90,'#ffd166')}
-if(S.collects%6===0)setTimeout(()=>{if(S&&!S.paused&&!S.over)openCase('Caso desbloqueado pela coleta!')},350)}}
+function hitNode(n){const h=S.hero;if(h.en<1){toast('⚡ Sem '+S.M.energy+'! Descanse na barraca ⛺');return}n.shake=.25;swingAt(n.x,n.y);
+const crit=Math.random()<.15,dmg=Math.round(h.dmg*(crit?1.7:1));n.hp-=dmg;float(crit?'CRÍTICO '+dmg:'-'+dmg,n.x,n.y-55,crit?'#ffd166':'#fff');burst(n.x,n.y-30,n.r.c,7);snd(300+Math.random()*200,.1,'square',.05);
+if(n.hp<=0){h.en=Math.max(0,h.en-1);n.alive=false;n.resp=18;const got=4+(S.builds[2]>0?1:0)+(Math.random()<.3?1:0);S.res[n.r.k]+=got;S.collects++;S.combo++;S.comboT=4;
+float('+'+got+' '+n.r.i,n.x,n.y-70,n.r.c);burst(n.x,n.y-30,n.r.c,16);gainXP(4);snd(740,.16,'triangle',.07);
+if(S.combo>0&&S.combo%5===0){S.coins+=2;float('COMBO x'+S.combo+' +2🪙',h.x,h.y-90,'#ffd166')}
+if(S.collects%8===0)queueCase('Caso desbloqueado pela coleta!')}}
 function hitMob(m){const h=S.hero;swingAt(m.x,m.y);const crit=Math.random()<.18,d=Math.round(h.dmg*(crit?1.8:1)*(0.9+Math.random()*.25));
 m.hp-=d;m.hit=.2;float((crit?'💥':'')+d,m.x,m.y-55,crit?'#ffd166':'#fff');burst(m.x,m.y-25,'#c084fc',8);snd(220,.1,'square',.05);
-if(m.hp<=0){S.kills++;S.coins+=6+m.zone*4;gainXP(14+m.zone*6);burst(m.x,m.y-25,'#ffd166',20);float('+🪙',m.x,m.y-75,'#ffd166');
+if(m.hp<=0){S.kills++;if(m.zone===1)S.questKills++;S.coins+=2+m.zone;gainXP(10+m.zone*4);burst(m.x,m.y-25,'#ffd166',20);float('+🪙',m.x,m.y-75,'#ffd166');
 if(Math.random()<.35){const r=S.M.res[Math.floor(Math.random()*4)];S.res[r.k]+=2;float('+2 '+r.i,m.x,m.y-95,r.c)}
-if(Math.random()<.45||m.ty==='tank')spawnDrop(m.x,m.y);S.mobs.splice(S.mobs.indexOf(m),1);S.respawnQ.push({zone:m.zone,t:8});float('⏳ respawn 8s',m.x,m.y-100,'#bfe8ff')}}
+if(Math.random()<.35||m.ty==='tank')spawnDrop(m.x,m.y);S.mobs.splice(S.mobs.indexOf(m),1);S.respawnQ.push({zone:m.zone,t:10});float('⏳ respawn 10s',m.x,m.y-100,'#bfe8ff')}}
 function update(dt){if(!S||S.paused||S.over)return;S.t+=dt;const h=S.hero;
 h.cool=Math.max(0,h.cool-dt);h.swing=Math.max(0,h.swing-dt);h.inv=Math.max(0,h.inv-dt);h.dodgeCool=Math.max(0,h.dodgeCool-dt);h.dodgeT=Math.max(0,h.dodgeT-dt);
 if(S.comboT>0){S.comboT-=dt;if(S.comboT<=0)S.combo=0}
-h.en=Math.min(h.maxen,h.en+dt*.12);
+h.en=Math.min(h.maxen,h.en+dt*.8);
 if(S.builds[0]>0&&Math.hypot(h.x-S.L.tent[0],h.y-800)<110)h.hp=Math.min(h.maxhp,h.hp+dt*4*S.builds[0]);
 // movement
 let mvx=0,mvy=0;
@@ -244,26 +257,26 @@ for(const n of S.nodes){n.shake=Math.max(0,n.shake-dt);if(!n.alive){n.resp-=dt;i
 if(n.zone<S.zone&&dist(h,n)<62&&h.cool<=0)hitNode(n)}
 // mobs
 for(const m of[...S.mobs]){m.t+=dt;m.hit=Math.max(0,m.hit-dt);if(m.zone>=S.zone)continue;const d=dist(h,m),dx=(h.x-m.x)/(d||1),dy=(h.y-m.y)/(d||1);
-let sp=m.ty==='tank'?42:m.ty==='flee'?95:78+m.zone*12;
+let sp=m.ty==='tank'?36:m.ty==='flee'?88:62+m.zone*10;
 if(d<300){if(m.ty==='flee'){m.x-=dx*sp*dt;m.y-=dy*sp*dt}
 else if(m.ty==='shooter'){if(d>190){m.x+=dx*sp*dt;m.y+=dy*sp*dt}m.shoot-=dt;if(m.shoot<=0&&d<320){m.shoot=2.4;S.projs.push({x:m.x,y:m.y-30,vx:dx*230,vy:dy*230,life:2});snd(340,.12,'square',.04)}}
 else{m.x+=dx*sp*dt;m.y+=dy*sp*dt}}
 else{m.x+=Math.sin(m.t*.8)*18*dt;m.y+=Math.cos(m.t*.6)*14*dt}
 m.x=Math.max(45,Math.min(495,m.x));const zb=[[645,900],[365,635],[75,355]][m.zone];m.y=Math.max(zb[0],Math.min(zb[1],m.y));
 if(d<58&&h.cool<=0)hitMob(m);
-if(d<42)hurtHero((m.ty==='tank'?16:9+m.zone*3)+S.level-1)}
+if(d<42)hurtHero((m.ty==='tank'?11:6+m.zone*2)+Math.floor((S.level-1)/2))}
 // projectiles
-for(const p of[...S.projs]){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(Math.hypot(p.x-h.x,p.y-(h.y-30))<26){hurtHero(11);p.life=0}if(p.life<=0)S.projs.splice(S.projs.indexOf(p),1)}
+for(const p of[...S.projs]){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(Math.hypot(p.x-h.x,p.y-(h.y-30))<26){hurtHero(7);p.life=0}if(p.life<=0)S.projs.splice(S.projs.indexOf(p),1)}
 // boss
 const b=S.boss;if(b){b.t+=dt;b.hit=Math.max(0,b.hit-dt);b.phase=b.hp<b.max*.33?3:b.hp<b.max*.66?2:1;
 const d=dist(h,b),dx=(h.x-b.x)/(d||1),dy=(h.y-b.y)/(d||1),sp=46+b.phase*14;
 if(d>85){b.x+=dx*sp*dt;b.y+=dy*sp*dt}b.y=Math.min(b.y,330);
 b.teleT-=dt;if(b.teleT<=0){b.teleT=Math.max(1.5,3.2-b.phase*.5);for(let i=0;i<b.phase;i++)b.tele.push({x:h.x+(Math.random()-.5)*90,y:h.y+(Math.random()-.5)*70,t:1.15,r:58});snd(200,.25,'sawtooth',.05)}
-for(const t of[...b.tele]){t.t-=dt;if(t.t<=0){burst(t.x,t.y,'#ff5a5a',18);snd(120,.3,'sawtooth',.08);if(Math.hypot(h.x-t.x,h.y-t.y)<t.r)hurtHero(20);b.tele.splice(b.tele.indexOf(t),1)}}
-b.sumT-=dt;if(b.sumT<=0&&b.phase>1){b.sumT=11;addMob(2);toast('👹 O chefe chamou ajuda!')}
+for(const t of[...b.tele]){t.t-=dt;if(t.t<=0){burst(t.x,t.y,'#ff5a5a',18);snd(120,.3,'sawtooth',.08);if(Math.hypot(h.x-t.x,h.y-t.y)<t.r)hurtHero(14);b.tele.splice(b.tele.indexOf(t),1)}}
+b.sumT-=dt;if(b.sumT<=0&&b.phase>1){b.sumT=13;if(S.mobs.filter(m=>m.zone===2).length<3&&S.mobs.length<8){addMob(2);toast('👹 O chefe chamou ajuda!')}}
 if(d<78&&h.cool<=0){swingAt(b.x,b.y);const crit=Math.random()<.18,dd=Math.round(h.dmg*(crit?1.8:1));b.hp-=dd;b.hit=.2;float((crit?'💥':'')+dd,b.x,b.y-80,crit?'#ffd166':'#fff');burst(b.x,b.y-40,'#c084fc',10);
-if(b.hp<=0){S.boss=null;S.coins+=80;burst(b.x,b.y,'#ffd166',50);win()}}
-if(d<52)hurtHero(18)}
+if(b.hp<=0){S.boss=null;S.coins+=40;burst(b.x,b.y,'#ffd166',50);win()}}
+if(d<52)hurtHero(12)}
 // sword drops
 S.nearDrop=null;for(const d of[...S.drops]){d.t+=dt;d.life-=dt;if(d.life<=0){S.drops.splice(S.drops.indexOf(d),1);continue}
 if(Math.hypot(h.x-d.x,h.y-d.y)<52){if(swordScore(d.sword)>swordScore(S.sword)){equipSword(d.sword,'drop melhor equipado');S.drops.splice(S.drops.indexOf(d),1)}else S.nearDrop=d}}
@@ -273,9 +286,9 @@ for(const q of[...S.respawnQ]){q.t-=dt;if(q.t<=0){S.respawnQ.splice(S.respawnQ.i
 // events / chest
 S.eventT-=dt;if(S.eventT<=0){S.eventT=36+Math.random()*22;const ev=Math.random();
 if(ev<.35){const r=S.M.res[Math.floor(Math.random()*4)];S.res[r.k]+=4;toast('🌧️ Chuva de '+r.n+'! +4 '+r.i);burst(h.x,h.y-60,r.c,26)}
-else if(ev<.65){S.coins+=18;toast('🧰 Baú surpresa! +18🪙');snd(880,.3,'triangle',.08);if(Math.random()<.6)spawnDrop(h.x+50,h.y)}
-else if(ev<.85){toast('⭐ '+S.M.npc+': “Responde um caso e ganha desconto!”');setTimeout(()=>{if(S&&!S.paused&&!S.over)openCase(S.M.npc+' pede ajuda:')},600)}
-else{addMob(Math.min(2,S.zone-1));toast('🌑 Onda de monstros!')}}
+else if(ev<.65){S.coins+=8;toast('🧰 Baú surpresa! +8🪙');snd(880,.3,'triangle',.08);if(Math.random()<.6)spawnDrop(h.x+50,h.y)}
+else if(ev<.85){toast('⭐ '+S.M.npc+': “Responde um caso e ganha desconto!”');S.discount=true;queueCase(S.M.npc+' pede ajuda (desconto na espada!):')}
+else{const wz=S.zone-1;if(S.mobs.filter(m=>m.zone===wz).length<mobCap(wz)+1)addMob(wz);toast('🌑 Onda de monstros!')}}
 for(const p of[...S.parts]){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;p.life-=dt;if(p.life<=0)S.parts.splice(S.parts.indexOf(p),1)}
 for(const f of[...S.floats]){f.y-=42*dt;f.life-=dt;if(f.life<=0)S.floats.splice(S.floats.indexOf(f),1)}
 }
@@ -290,7 +303,7 @@ if(S){x.fillStyle=S.L.tint;x.fillRect(0,0,W,H);drawLevelDecor()}
 if(!S)return;
 spr(IMG.portal,S.L.portal[0],S.L.portal[1],150,154);
 spr(IMG.tent,S.L.tent[0],S.L.tent[1],178,184);
-const npcX=S.L.tent[0]>270?62:478;spr(IMG.bia,npcX,838,62,84);label(S.M.npc,npcX,852,15,'#fff');
+const npcX=S.L.tent[0]>270?S.L.tent[0]-112:S.L.tent[0]+112;spr(IMG.bia,npcX,838,62,84);label(S.M.npc,npcX,852,15,'#fff');
 if(S.nearTent)label('⛺ Toque no botão rosa ⛺',270,735,19,'#ffd166');
 if(S.nearGate)label('🚧 Toque no botão rosa 🚧',270,318,19,'#ffd166');
 for(const d of S.drops)drawDrop(d);
@@ -322,7 +335,7 @@ const img=n.r.kind==='fruit'?IMG.orange_tree:n.r.kind==='tree'?IMG.tree:n.r.kind
 const w=n.r.kind==='rock'?92:n.r.kind==='crystal'?76:96,h=n.r.kind==='rock'?70:n.r.kind==='crystal'?74:110;
 spr(img,px,py+8,w,h);
 const icon=n.r.kind==='tree'?IMG.bubble:n.r.kind==='crystal'?IMG.note:n.r.kind==='fruit'?IMG.orange:null;
-if(icon)spr(icon,px+34,py-h+18,34,32);else label(n.r.i,px,py-h+8,22,'#fff');
+if(icon&&S.mode==='fono')spr(icon,px+34,py-h+18,34,32);else label(n.r.i,px+30,py-h+24,24,'#fff');
 if(n.hp<n.max){x.fillStyle='#0b1728';rr(px-30,py+12,60,9,4);x.fill();x.fillStyle='#7ee787';rr(px-28,py+14,56*n.hp/n.max,5,3);x.fill()}}
 function drawSword(px,py,face){const h=S.hero,sw=h.swing>0?Math.sin((0.28-h.swing)/0.28*Math.PI):0;
 x.save();x.translate(px,py);x.scale(face,1);x.rotate(-.55-sw*1.45);
@@ -351,15 +364,17 @@ function drawHUD(){const h=S.hero;
 // v2/v3 HUD: hearts pill top-left, counters top-right, second row, cream mission banner, bottom 5 slots
 pill(8,8,232,50);for(let i=0;i<5;i++){x.globalAlpha=i<Math.ceil(h.hp/h.maxhp*5)?1:.25;spr(IMG.heart,38+i*36,50,32,28)}x.globalAlpha=1;
 label(Math.ceil(h.hp)+'/'+h.maxhp,205,42,18,'#fff');
-pill(356,8,82,50);spr(IMG.bubble,382,50,34,31);label(''+S.res[S.M.res[0].k],420,42,20,'#fff');
-pill(446,8,86,50);spr(IMG.note,472,50,30,33);label(''+S.res[S.M.res[2].k],508,42,20,'#fff');
+pill(356,8,82,50);if(S.mode==='fono')spr(IMG.bubble,382,50,34,31);else label(S.M.res[0].i,382,42,22,'#fff');label(''+S.res[S.M.res[0].k],420,42,20,'#fff');
+pill(446,8,86,50);if(S.mode==='fono')spr(IMG.note,472,50,30,33);else label(S.M.res[2].i,472,42,22,'#fff');label(''+S.res[S.M.res[2].k],508,42,20,'#fff');
 pill(8,64,104,42);label('))) '+S.res[S.M.res[1].k],60,92,19,'#fff');
-pill(120,64,96,42);spr(IMG.orange,148,102,30,34);label(''+S.res[S.M.res[3].k],188,92,19,'#fff');
+pill(120,64,96,42);if(S.mode==='fono')spr(IMG.orange,148,102,30,34);else label(S.M.res[3].i,148,92,20,'#fff');label(''+S.res[S.M.res[3].k],188,92,19,'#fff');
 pill(224,64,132,42);label('Moedas '+S.coins,290,92,18,'#ffd166');
 pill(364,64,168,42);label(S.M.energy+' '+Math.floor(h.en)+'/'+h.maxen,448,92,16,'#fff');
-let obj;if(S.boss)obj='Nv.'+S.level+' 👹 Derrote '+S.M.boss+'!';
-else if(S.tool<2)obj='Nv.'+S.level+' · melhore a espada ('+S.tool+'/2)';
-else if(S.zone<3)obj='Abra a cerca do portal 🚧';
+let obj;const gc=S.zone<3?costGate(S.zone):null;
+if(S.boss)obj='Nv.'+S.level+' 👹 Derrote '+S.M.boss+'!';
+else if(S.zone===1)obj='🎯 Colete '+costTxt(gc)+' → abra a Floresta 🚧';
+else if(S.tool<2)obj='🎯 Espada ('+S.tool+'/2) · monstros da floresta ('+Math.min(6,S.questKills)+'/6)';
+else if(S.zone===2)obj='🎯 Colete '+costTxt(gc)+' → abra o Portal 🚧';
 else obj='Entre no portal e derrote o chefe!';
 x.fillStyle='#fff3d6';rr(52,112,436,40,14);x.fill();x.strokeStyle='#0b1728';x.lineWidth=3;x.stroke();x.font='900 18px system-ui';x.textAlign='center';x.fillStyle='#213047';x.fillText(obj,270,138);
 if(S.combo>=3)label('COMBO x'+S.combo,450,176,19,'#ffd166');
@@ -370,7 +385,7 @@ const slotImgs=[IMG.bubble,IMG.note,IMG.orange,null,IMG.chest],cols=['#a85a4a','
 const counts=[S.res[S.M.res[0].k],S.res[S.M.res[2].k],S.res[S.M.res[3].k],null,S.coins];
 for(let i=0;i<5;i++){const px=16+i*104;x.fillStyle=cols[i];rr(px,868,92,74,14);x.fill();x.strokeStyle='#0b1728';x.lineWidth=3;x.stroke();
 if(i===3){label('⚔️',px+46,908,34,'#fff');label(RAR[S.sword.rarity].n+' '+S.sword.dmg,px+46,936,15,S.sword.color)}
-else{spr(slotImgs[i],px+46,922,52,48);label(''+counts[i],px+76,888,18,'#fff')}}
+else{if(S.mode==='fono'||i===4)spr(slotImgs[i],px+46,922,52,48);else label(S.M.res[[0,2,3][i]].i,px+46,922,36,'#fff');label(''+counts[i],px+76,888,18,'#fff')}}
 const ab=$('actBtn'),want=S.nearGate?'🚧':'⛺';if(ab.textContent!==want)ab.textContent=want}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.033,Math.max(0,(now-last)/1000));last=now;try{update(dt);draw()}catch(e){}}
 requestAnimationFrame(loop);
@@ -388,12 +403,12 @@ pointer=null;joy=null;downPos=null;e.preventDefault()}
 cv.addEventListener('touchstart',onDown,{passive:false});cv.addEventListener('touchmove',onMove,{passive:false});cv.addEventListener('touchend',onUp,{passive:false});
 cv.addEventListener('pointerdown',onDown);cv.addEventListener('pointermove',onMove);cv.addEventListener('pointerup',onUp);
 $('mFono').onclick=()=>newGame('fono',selLevel);$('mFisio').onclick=()=>newGame('fisio',selLevel);
-$('actBtn').onclick=()=>{if(!S||S.paused)return;if(S.nearGate)openGate(S.nearGate);else openTent()};
+$('actBtn').onclick=()=>{if(!S||S.paused)return;if(S.nearGate)openGate(S.nearGate);else if(S.nearTent)openTent();else toast('⛺ Chegue perto da barraca ou da cerca 🚧')};
 $('dodgeBtn').onclick=doDodge;
 $('pickBtn').onclick=()=>{if(S&&S.nearDrop){equipSword(S.nearDrop.sword,'pegou o drop');S.drops.splice(S.drops.indexOf(S.nearDrop),1);S.nearDrop=null;$('pickBtn').classList.add('hidden')}};
-$('helpBtn').onclick=()=>{if(!S)return;panel('<h2>? Regras — monstros e respawn</h2><p>👹 <b>Persegue</b> encosta e machuca · 🏹 <b>Atira</b> de longe · 💨 <b>Foge</b> (vale drop bom) · 🛡️ <b>Tanque</b> lento e forte, sempre dropa espada.</p><p>⏳ Monstro morto volta em <b>8s</b>, longe da barraca e de você, com limite por área. Não atravessa cerca fechada. Chefe <b>não</b> volta no mesmo nível.</p><p>💀 Se você cair: acorda na barraca e perde <b>30%</b> dos recursos. ⚔️ Drops somem em 45s. 💨 Esquiva: botão azul ou toque duplo.</p><button class="btn" id="helpOk">Entendi</button>');$('helpOk').onclick=closePanel};
+$('helpBtn').onclick=()=>{if(!S||document.body.classList.contains('menuOpen'))return;panel('<h2>? Regras — monstros e respawn</h2><p>👹 <b>Persegue</b> encosta e machuca · 🏹 <b>Atira</b> de longe · 💨 <b>Foge</b> (vale drop bom) · 🛡️ <b>Tanque</b> lento e forte, sempre dropa espada.</p><p>⏳ Monstro morto volta em <b>10s</b>, longe da barraca e de você, com limite por área. Não atravessa cerca fechada. Chefe <b>não</b> volta no mesmo nível.</p><p>💀 Se você cair: acorda na barraca e perde <b>30%</b> dos recursos. ⚔️ Drops somem em 45s. 💨 Esquiva: botão azul ou toque duplo.</p><button class="btn" id="helpOk">Entendi</button>');$('helpOk').onclick=closePanel};
 refreshMenu();
 draw();
-$('toMenu').onclick=()=>{if(S)S.paused=true;refreshMenu();$('menu').classList.remove('hidden')};
-newGame('fono',1);S.paused=true;refreshMenu();$('menu').classList.remove('hidden');
+$('toMenu').onclick=()=>{if(S)S.paused=true;document.body.classList.add('menuOpen');refreshMenu();$('menu').classList.remove('hidden')};
+newGame('fono',1);S.paused=true;document.body.classList.add('menuOpen');refreshMenu();$('menu').classList.remove('hidden');
 </script></body></html>
