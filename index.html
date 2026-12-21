@@ -1,11 +1,11 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>FonoQuest Ilha — Protótipo v5</title>
+<title>FonoQuest Ilha — Protótipo v6</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#0b5f9e;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 #wrap{position:relative;width:min(100vw,56.25vh);height:100vh;height:100dvh;margin:auto;background:#1593d6}
 canvas{width:100%;height:100%;display:block;touch-action:none}
-.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px;background:linear-gradient(#0b5f9e55,#063a63aa);color:#fff;text-align:center;z-index:5}
+.ov{overflow-y:auto;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px;background:linear-gradient(#0b5f9e55,#063a63aa);color:#fff;text-align:center;z-index:5}
 .ov h1{margin:0;font-size:32px;text-shadow:0 3px 0 #063a63}.ov p{margin:0;font-size:16px;line-height:1.35;max-width:420px}
 .mode{width:min(92%,420px);border:4px solid #0b1728;border-radius:20px;padding:18px 16px;color:#fff;font-weight:900;font-size:21px;cursor:pointer;box-shadow:0 6px 0 #0b1728;text-align:left}
 .mode small{display:block;font-size:14px;font-weight:600;margin-top:5px;line-height:1.3}
@@ -15,14 +15,25 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 .btn{display:block;width:100%;margin:8px 0;padding:13px;border:3px solid #0b1728;border-radius:14px;background:#ffd166;font-weight:800;font-size:16px;cursor:pointer;color:#213047}
 .btn:disabled{opacity:.45}.btn.alt{background:#bfe8ff}.hidden{display:none!important}
 #toast{position:absolute;top:118px;left:50%;transform:translateX(-50%);background:#14243add;color:#fff;padding:9px 14px;border-radius:999px;font-weight:800;z-index:4;pointer-events:none;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+
+.hudbtn{position:absolute;z-index:7;border:4px solid #0b1728;border-radius:999px;color:#fff;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #0b1728;min-width:64px;min-height:64px;font-size:15px;padding:10px 14px}
+#actBtn{left:12px;bottom:calc(118px + env(safe-area-inset-bottom));background:#e75480;font-size:24px}
+#dodgeBtn{right:12px;bottom:calc(118px + env(safe-area-inset-bottom));background:#2563eb}
+#pickBtn{right:12px;bottom:calc(196px + env(safe-area-inset-bottom));background:#b45309;max-width:62%}
+#helpBtn{left:12px;top:calc(160px + env(safe-area-inset-top));background:#14243add;min-width:52px;min-height:52px}
+#toMenu{top:calc(160px + env(safe-area-inset-top))!important;right:12px!important;z-index:7!important;padding:14px 16px!important;font-size:16px;min-height:52px}
+#levelSel{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.lvl{width:52px;height:52px;border-radius:16px;border:3px solid #0b1728;background:#fff3d6;color:#213047;font-weight:900;font-size:18px;cursor:pointer}
+.lvl.sel{background:#ffd166;outline:4px solid #fff}.lvl:disabled{opacity:.35}
 </style></head><body><div id="wrap">
 <canvas id="cv" width="540" height="960"></canvas><div id="toast" class="hidden"></div>
 <div id="menu" class="ov"><h1>🏝️ Escolha o assunto</h1>
 <p><b>Qual assunto você vai jogar?</b><br>Mesma ilha e mesmo boneco com espada. Muda o assunto: recursos, casos e chefe.</p>
-<button class="mode" id="mFono">🎤 FONOAUDIOLOGIA<small>FonoQuest Ilha — Palavras, Sons, Voz e Frutas. Casos de linguagem, audição, voz e deglutição.</small></button>
+<button class="mode" id="mFono">⚔️ FONOAUDIOLOGIA<small>FonoQuest Ilha — Palavras, Sons, Voz e Frutas. Casos de linguagem, audição, voz e deglutição.</small></button>
 <button class="mode" id="mFisio">🦴 FISIOTERAPIA — COLUNA<small>Espaço Realinhar — Vértebras, Discos, Core e Postura. Escoliose, Schroth, RPG e bandeiras vermelhas. Jogo educativo, sem prescrição.</small></button>
+<div><b>🗺️ Nível</b><div id="levelSel"></div><p id="levelInfo"></p></div>
 <p>👆 Arraste para andar ou toque onde quer ir. Encoste para cortar com a espada.</p></div>
-<div id="panel" class="panel hidden"></div><button id="toMenu" style="position:absolute;top:158px;right:10px;z-index:4;border:3px solid #0b1728;border-radius:999px;background:#14243add;color:#fff;font-weight:900;padding:8px 12px;cursor:pointer">☰ Assunto</button>
+<div id="panel" class="panel hidden"></div><button id="helpBtn" class="hudbtn" title="Regras">? Regras</button><button id="actBtn" class="hudbtn">⛺</button><button id="dodgeBtn" class="hudbtn">💨 Esquiva</button><button id="pickBtn" class="hudbtn hidden">⚔️ Pegar espada</button><button id="toMenu" style="position:absolute;top:158px;right:10px;z-index:4;border:3px solid #0b1728;border-radius:999px;background:#14243add;color:#fff;font-weight:900;padding:8px 12px;cursor:pointer">☰ Assunto</button>
 </div>
 <script>
 'use strict';
@@ -34,7 +45,7 @@ const IMG={};IMG.bg=new Image();IMG.bg.src='data:image/jpeg;base64,/9j/4AAQSkZJR
 const MODES={
 fono:{title:'FonoQuest Ilha',npc:'Bia',boss:'Feiticeiro das Sílabas',energy:'Energia Vocal',
 res:[{k:'palavra',n:'Palavras',i:'💬',c:'#58b72e',kind:'tree'},{k:'som',n:'Sons',i:'👂',c:'#3b82f6',kind:'rock'},{k:'voz',n:'Voz',i:'🎵',c:'#e75480',kind:'crystal'},{k:'fruta',n:'Frutas',i:'🍊',c:'#f59e0b',kind:'fruit'}],
-tools:['Espada de Madeira','Espada do Microfone','Espada da Prancha','Espada Rajada de Sílabas'],
+tools:['Espada de Madeira','Espada das Sílabas','Espada da Prancha','Espada Rajada de Sílabas'],
 builds:['Fogueira da Voz','Cama do Descanso Vocal','Bancada de Comunicação'],
 mobs:['Eco Confuso','Ruído Agressivo','Sílaba Fugitiva','Bloqueio Vocal'],
 cases:[
@@ -45,7 +56,29 @@ cases:[
 ['Paralisia facial periférica atinge também a testa porque a lesão é…','Central','Do nervo facial (VII)','Do trigêmeo',1,'Lesão periférica do VII afeta toda a hemiface, incluindo testa.'],
 ['Masseter é inervado por qual ramo?','V3 (mandibular)','VII','XII',0,'Músculos da mastigação: ramo mandibular do trigêmeo (V3).'],
 ['Disfonia persistente >3 semanas, fumante: conduta?','Só repouso vocal','Encaminhar p/ avaliação laríngea','Ignorar',1,'Disfonia persistente é sinal de alerta; precisa avaliação especializada.'],
-['Tosse eficaz protege a via aérea porque…','Fecha a glote e expulsa material','Abre a tuba','Relaxa o diafragma',0,'Fechamento glótico + pressão subglótica expelem o material aspirado.']]},
+['Tosse eficaz protege a via aérea porque…','Fecha a glote e expulsa material','Abre a tuba','Relaxa o diafragma',0,'Fechamento glótico + pressão subglótica expelem o material aspirado.'],
+['O pitch da voz corresponde principalmente a…','Intensidade','Frequência fundamental','Ressonância nasal',1,'Pitch = percepção da frequência fundamental das pregas vocais.'],
+['Plosivas vozeadas são…','p, t, k','b, d, g','f, s, x',1,'b/d/g têm vibração de pregas vocais; p/t/k são surdas.'],
+['Qual nervo move a língua?','Hipoglosso (XII)','Facial (VII)','Acessório (XI)',0,'O XII comanda a musculatura intrínseca e a maioria da extrínseca da língua.'],
+['Paladar do terço posterior da língua: nervo…','Vago (X)','Glossofaríngeo (IX)','Trigêmeo (V)',1,'IX: paladar posterior e sensibilidade da faringe.'],
+['A laringe é inervada principalmente pelo nervo…','Vago (X)','Hipoglosso (XII)','Frênico',0,'Ramos do vago: laríngeo superior e recorrente.'],
+['Na audiometria, gap aéreo-ósseo sugere perda…','Neurossensorial','Condutiva','Central',1,'Via óssea melhor que aérea = problema de condução (orelha externa/média).'],
+['O PEATE avalia principalmente…','Córtex visual','Via auditiva até o tronco encefálico','Equilíbrio apenas',1,'Potenciais evocados auditivos de tronco encefálico.'],
+['Afasia de Broca afeta sobretudo…','Compreensão','Expressão da linguagem','Audição periférica',1,'Fala telegráfica, esforço; compreensão relativamente preservada.'],
+['Afasia de Wernicke afeta sobretudo…','Compreensão','Articulação','Voz',0,'Fala fluente mas com compreensão prejudicada.'],
+['Apraxia de fala é dificuldade de…','Força muscular','Planejamento/programação motora da fala','Audição',1,'Erro inconsistente de sequenciamento dos gestos articulatórios.'],
+['Disfagia na fase faríngea põe em risco…','A via aérea','A visão','O olfato apenas',0,'Fase faríngea exige fechamento laríngeo e proteção da via aérea.'],
+['Manobra de Mendelsohn busca…','Prolongar elevação laríngea','Prender a respiração','Tossir forte',0,'Manter a laringe elevada prolonga abertura do esfíncter esofágico superior.'],
+['Voz soprosa geralmente indica…','Fechamento glótico incompleto','Hiperfunção extrema','Ressonância oral excessiva',0,'Escape de ar por fechamento insuficiente gera soprosidade.'],
+['Loudness corresponde a…','Frequência','Intensidade sonora','Timbre apenas',1,'Loudness é a percepção de intensidade (amplitude).'],
+['Formantes são moldados por…','Trato vocal','Pulmões apenas','Orelha média',0,'Ressonâncias do trato vocal definem vogais e timbre.'],
+['Consciência fonológica inclui…','Rima e segmentação silábica','Apenas vocabulário','Leitura rápida',0,'Manipular sons: rima, sílaba, fonema.'],
+['Gagueira se caracteriza por…','Bloqueios e repetições involuntárias','Troca de fonemas apenas','Voz rouca',0,'Disfluências atípicas: bloqueios, prolongamentos, repetições.'],
+['Pragmática da linguagem é…','Uso social da comunicação','Gramática apenas','Articulação',0,'Intenção, turno, contexto e adequação social.'],
+['Caso: idoso pós-AVC, tosse ao beber água e voz molhada. Prioridade?','Liberar dieta livre','Avaliar deglutição e risco de aspiração','Treinar pitch',1,'Sinais de penetração/aspiração: avaliar antes de liberar consistências.'],
+['Caso: professora com fonastenia ao fim do dia, sem lesão. Conduta inicial?','Gritar para fortalecer','Higiene vocal e técnica de projeção','Repouso absoluto por meses',1,'Eficiência vocal, hidratação e manejo de demanda.'],
+['Caso: criança ouve bem mas não compreende frases longas. Investigar…','Só orelha externa','Linguagem receptiva e processamento auditivo','Apenas voz',1,'Compreensão envolve linguagem e processamento central.'],
+['Caso: disfonia + dispneia e estridor. Isso é…','Normal','Sinal de alerta de via aérea','Apenas ansiedade',1,'Estridor/dispneia exige avaliação urgente da via aérea.']]},
 fisio:{title:'Realinhar Ilha — Coluna',npc:'Analita',boss:'Senhor da Má Postura',energy:'Energia Postural',
 res:[{k:'vertebra',n:'Vértebras',i:'🦴',c:'#d8d2c0',kind:'rock'},{k:'disco',n:'Discos',i:'💿',c:'#3b82f6',kind:'crystal'},{k:'core',n:'Core',i:'💪',c:'#2e9e5b',kind:'tree'},{k:'postura',n:'Postura',i:'🧍',c:'#f59e0b',kind:'fruit'}],
 tools:['Espada de Madeira','Espada da Faixa Elástica','Espada do Espaldar','Espada Prancha de Schroth'],
@@ -59,24 +92,73 @@ cases:[
 ['Core inclui principalmente…','Só reto abdominal','Transverso, multífidos, diafragma e assoalho pélvico','Só glúteo máximo',1,'Core é um cilindro: diafragma, transverso, multífidos e assoalho pélvico.'],
 ['RPG (Reeducação Postural Global) trabalha…','Cadeias musculares em posturas ativas','Só massagem','Só alongamento passivo',0,'Posturas globais ativas alongam cadeias musculares encurtadas.'],
 ['Núcleo pulposo do disco é cercado por…','Anel fibroso','Cartilagem hialina apenas','Ligamento amarelo',0,'Núcleo pulposo central, anel fibroso ao redor.'],
-['Deflexão no Schroth corrige principalmente…','Desvio lateral do tronco','Rotação do quadril apenas','Flexão cervical',0,'Deflexão: translação lateral do tronco para a linha média.']]}}
+['Deflexão no Schroth corrige principalmente…','Desvio lateral do tronco','Rotação do quadril apenas','Flexão cervical',0,'Deflexão: translação lateral do tronco para a linha média.'],
+['Quantas vértebras cervicais, torácicas e lombares?','7, 12 e 5','5, 12 e 7','7, 10 e 5',0,'Cervical 7, torácica 12, lombar 5, mais sacro e cóccix.'],
+['Curvas fisiológicas: lordose em…','Torácica e sacral','Cervical e lombar','Só lombar',1,'Lordose cervical/lombar; cifose torácica/sacral.'],
+['Com o envelhecimento, o disco tende a…','Hidratar mais','Perder água e altura','Virar osso',1,'Desidratação do núcleo reduz altura e amortecimento.'],
+['Hérnia posterolateral L4-L5 costuma afetar a raiz…','L5','S3','T12',0,'Hérnia posterolateral atinge a raiz que atravessa o nível (L5).'],
+['Estenose de canal lombar piora tipicamente…','Sentado flexionado','Em pé/caminhando, alivia flexionando','Deitado de bruços',1,'Claudicação neurogênica: alivia com flexão (carrinho de compras).'],
+['Espondilolistese é…','Deslizamento de uma vértebra sobre outra','Fratura do sacro','Inflamação do disco',0,'Anterolistese/retrolistese por defeito ou degeneração.'],
+['Teste de Lasègue positivo sugere…','Irritação radicular / tensão neural','Lesão de quadril apenas','Fraqueza de core',0,'Elevação da perna estendida reproduz dor radicular.'],
+['Dermátomo de L5 inclui…','Dorso do pé e hálux','Planta lateral do pé','Face medial da coxa',0,'L5: dorso do pé, extensão do hálux.'],
+['Raiz S1 é testada por…','Extensão do joelho','Flexão plantar','Flexão do quadril',1,'S1: flexores plantares e reflexo aquileu.'],
+['Reflexo patelar avalia principalmente…','L4','S1','L2 apenas',0,'Arco reflexo patelar: L2-L4, predomínio L4.'],
+['Escoliose idiopática do adolescente é mais comum…','Em meninos idosos','Em meninas na puberdade','Em bebês',1,'Progressão maior em meninas durante o estirão.'],
+['Sinal de Risser indica…','Maturidade esquelética','Dor','Força muscular',0,'Ossificação da crista ilíaca estima crescimento restante.'],
+['Correção de Schroth é…','Tridimensional: elongação, deflexão e desrotação','Só alongar um lado','Só fortalecer abdômen',0,'Correção 3D específica da curva com respiração rotacional.'],
+['Colete em escoliose é indicado após avaliação quando…','Qualquer curva pequena','Curva moderada em crescimento','Adulto sem dor',1,'Decisão médica individual; jogo é educativo, sem prescrição.'],
+['Método McKenzie busca…','Centralização dos sintomas com movimento repetido','Imobilizar sempre','Massagem profunda',0,'Preferência direcional e centralização da dor.'],
+['Estabilização segmentar treina…','Transverso e multífidos em baixa carga','Só carga máxima','Apenas alongamento',0,'Controle motor profundo antes de carga global.'],
+['Bandeira amarela em dor lombar é…','Fratura','Medo do movimento e crenças de evitação','Tumor',1,'Fatores psicossociais que perpetuam incapacidade.'],
+['Dor neuropática costuma ser descrita como…','Queimação/choque com formigamento','Peso muscular apenas','Dor só ao toque leve da pele sadia',0,'Queimação, choque, alodinia sugerem componente neuropático.'],
+['Cefaleia cervicogênica origina-se de…','Estruturas cervicais superiores','Olhos','Seios da face apenas',0,'Dor referida da cervical alta para a cabeça.'],
+['Caso: dor lombar + anestesia em sela e retenção urinária. Conduta?','Exercício em casa','Avaliação urgente (cauda equina)','Esperar 1 mês',1,'Síndrome da cauda equina é emergência.'],
+['Caso: adolescente, Cobb 28°, em crescimento, curva torácica. Rumo?','Ignorar','Acompanhamento especializado + exercício específico','Só analgésico',1,'Monitorar progressão; exercício específico e avaliação de colete.'],
+['Caso: dor lombar crônica, medo de flexionar, sem bandeiras vermelhas. Estratégia?','Repouso absoluto','Exposição gradual ao movimento + educação em dor','Evitar todo esforço para sempre',1,'Graduação e reconceituação reduzem evitação.']]}}
+
+const LEVELS=[
+{name:'Praia Inicial',tint:'rgba(255,220,120,0)',tent:[118,838],portal:[270,255],spots:[[105,355],[450,385],[185,375],[390,565],[95,565],[460,650],[185,540],[95,435],[455,505],[350,650],[105,255],[435,255],[175,300],[365,300],[270,285]]},
+{name:'Floresta Densa',tint:'rgba(20,90,40,.18)',tent:[430,838],portal:[150,250],spots:[[80,300],[250,330],[470,320],[120,480],[330,450],[480,560],[90,620],[260,590],[430,680],[170,700],[360,260],[90,200],[300,190],[470,210],[210,520]]},
+{name:'Lago dos Cristais',tint:'rgba(40,120,255,.16)',tent:[270,850],portal:[430,245],spots:[[90,260],[230,300],[360,330],[480,430],[110,450],[300,500],[460,620],[140,640],[350,680],[90,720],[470,730],[200,200],[330,190],[120,560],[420,540]]},
+{name:'Ruínas do Portal',tint:'rgba(120,90,40,.20)',tent:[110,850],portal:[270,235],spots:[[80,220],[200,280],[340,250],[470,300],[100,420],[260,430],[450,470],[150,580],[330,570],[480,660],[90,700],[240,690],[400,720],[180,330],[380,360]]},
+{name:'Ilha Vulcão — Noite',tint:'rgba(30,10,60,.34)',tent:[440,850],portal:[270,240],spots:[[90,280],[220,320],[470,280],[120,470],[300,450],[470,520],[90,620],[250,610],[430,690],[160,720],[360,200],[100,190],[450,180],[210,540],[380,590]]}];
+const RAR=[{n:'Comum',c:'#c98d54',mult:1},{n:'Rara',c:'#38bdf8',mult:1.5},{n:'Épica',c:'#c084fc',mult:2.2},{n:'Lendária',c:'#ffd166',mult:3.2}];
+const SWORD_NAMES={fono:['Espada de Madeira','Espada das Sílabas','Espada do Eco','Espada Rajada Vocal','Lâmina da Comunicação'],fisio:['Espada de Madeira','Espada da Faixa','Espada do Espaldar','Espada de Schroth','Lâmina do Realinhar']};
+let selLevel=1;
+function unlocked(mode){try{return Math.min(5,Math.max(1,+localStorage.getItem('fqilha_unlock_'+mode)||1))}catch(e){return 1}}
+function saveUnlock(mode,n){try{localStorage.setItem('fqilha_unlock_'+mode,Math.min(5,Math.max(unlocked(mode),n)))}catch(e){}}
+function refreshMenu(){const maxU=Math.max(unlocked('fono'),unlocked('fisio'));selLevel=Math.min(selLevel,maxU);
+$('levelSel').innerHTML=LEVELS.map((l,i)=>'<button class="lvl'+(selLevel===i+1?' sel':'')+'" data-lvl="'+(i+1)+'" '+(i+1>maxU?'disabled':'')+'>'+(i+1)+'</button>').join('');
+$('levelInfo').textContent='Nível '+selLevel+': '+LEVELS[selLevel-1].name+(maxU<5?' · Vença o chefe para desbloquear o próximo':' · Todos desbloqueados!');
+document.querySelectorAll('[data-lvl]').forEach(b=>b.onclick=()=>{selLevel=+b.dataset.lvl;refreshMenu()})}
+function makeSword(rarity,level){rarity=Math.max(0,Math.min(3,rarity));const base=6+level*3;
+return{name:(S?SWORD_NAMES[S.mode][Math.min(4,rarity+ (level>3?1:0))]:'Espada'),rarity,dmg:Math.round(base*RAR[rarity].mult),spd:+(0.9+rarity*0.12).toFixed(2),color:RAR[rarity].c,len:48+rarity*9}}
+function swordScore(sw){return sw.dmg*sw.spd}
+function equipSword(sw,why){S.sword=sw;S.hero.dmg=sw.dmg;S.hero.atkSpd=sw.spd;toast('⚔️ '+sw.name+' ('+RAR[sw.rarity].n+') dano '+sw.dmg+(why?' — '+why:''));snd(920,.3,'triangle',.09)}
+function spawnDrop(px,py,forceR){const roll=Math.random();let r=forceR!=null?forceR:(roll<.55?0:roll<.82?1:roll<.95?2:3);
+if(S.level>=4&&Math.random()<.25)r=Math.min(3,r+1);const sw=makeSword(r,S.level);
+S.drops.push({x:Math.max(55,Math.min(485,px)),y:Math.max(120,Math.min(830,py)),sword:sw,t:0,life:45});
+float('⚔️ Drop '+RAR[r].n+'!',px,py-70,RAR[r].c);return sw}
+
 let S=null,last=performance.now(),AC=null,pointer=null,target=null,joy=null;
 function snd(f,d=.12,type='square',v=.05){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hidden'),2800)}
-function newGame(mode,ng){const M=MODES[mode];S={mode,M,t:0,paused:false,over:false,zone:2,ng:ng||0,coins:0,kills:0,collects:0,caseIdx:0,casesOk:0,combo:0,comboT:0,eventT:38,chestT:24,
-hero:{x:285,y:775,hp:100,maxhp:100,en:20,maxen:20,lv:1,xp:0,walk:0,face:1,swing:0,cool:0,inv:0,dmg:6,speed:190},
+function newGame(mode,level){const M=MODES[mode];level=Math.max(1,Math.min(unlocked(mode),level||selLevel||1));S={mode,M,level,L:LEVELS[level-1],t:0,paused:false,over:false,zone:2,ng:level-1,drops:[],respawnQ:[],usedCases:[],lastCase:-1,coins:0,kills:0,collects:0,caseIdx:0,casesOk:0,combo:0,comboT:0,eventT:38,chestT:24,
+hero:{x:285,y:775,vx:0,vy:0,hp:100,maxhp:100,en:20,maxen:20,lv:1,xp:0,walk:0,face:1,swing:0,cool:0,inv:0,dmg:6,atkSpd:1,speed:190,dodgeT:0,dodgeCool:0},sword:null,
 res:{},tool:0,builds:[0,0,0],skills:[],nodes:[],mobs:[],parts:[],floats:[],projs:[],zones:[],boss:null,nearGate:0,nearTent:false};
-M.res.forEach(r=>S.res[r.k]=0);spawnNodes();spawnMobs();$('menu').classList.add('hidden');$('panel').classList.add('hidden');
-toast(M.title+' — colete e melhore a espada!');setTimeout(()=>{if(S&&!S.over)toast('⚔️ Encoste p/ cortar. Monstros machucam de verdade!')},2900)}
-function spawnNodes(){S.nodes=[];const spots=[[105,355],[450,385],[185,375],[390,565],[95,565],[460,650],[185,540],[95,435],[455,505],[350,650],[105,255],[435,255],[175,300],[365,300],[270,285]];
-spots.forEach((p,i)=>{const r=S.M.res[i%4],hp=3+(i>9?4:i>4?2:0);S.nodes.push({x:p[0],y:p[1],r,hp,max:hp,alive:true,resp:0,zone:p[1]<345?2:1,shake:0})})}
-function spawnMobs(){S.mobs=[];for(let i=0;i<3;i++)addMob(0);for(let i=0;i<4;i++)addMob(1);for(let i=0;i<5;i++)addMob(2)}
+M.res.forEach(r=>S.res[r.k]=0);S.sword=makeSword(0,level);S.hero.dmg=S.sword.dmg;spawnNodes();spawnMobs();$('menu').classList.add('hidden');$('panel').classList.add('hidden');
+toast('Nível '+level+': '+S.L.name+' — '+M.title);setTimeout(()=>{if(S&&!S.over)toast('⚔️ Encoste p/ cortar. Monstros machucam de verdade!')},2900)}
+function spawnNodes(){S.nodes=[];const spots=S.L.spots;
+spots.forEach((p,i)=>{const r=S.M.res[(i+S.level)%4],hp=3+(i>9?4:i>4?2:0)+S.level;S.nodes.push({x:p[0],y:p[1],r,hp,max:hp,alive:true,resp:0,zone:p[1]<345?2:1,shake:0})})}
+function mobCap(z){return [3,4,5][z]+Math.min(2,S.level-1)}
+function spawnMobs(){S.mobs=[];for(let z=0;z<3;z++)for(let i=0;i<mobCap(z);i++)addMob(z)}
 function addMob(zone){const types=['chase','shooter','flee','tank','chase'];const ty=types[Math.floor(Math.random()*types.length)];
 const y=zone===0?685+Math.random()*140:zone===1?405+Math.random()*195:95+Math.random()*215;
-const hp=(ty==='tank'?85:ty==='flee'?24:42)+zone*16+S.ng*18;
-S.mobs.push({x:70+Math.random()*400,y,zone,ty,name:S.M.mobs[types.indexOf(ty)%4],hp,max:hp,t:Math.random()*9,shoot:2.2,hit:0})}
-function costTool(){const n=S.tool;return n>=3?null:{a:8+n*8,b:6+n*7,c:4+n*6}}
-function costGate(z){return z===1?{a:10,b:8}: {a:14,b:12,c:10}}
+const hp=Math.round(((ty==='tank'?85:ty==='flee'?24:42)+zone*16)*(1+(S.level-1)*.35));
+let mx=70+Math.random()*400;for(let k=0;k<8&&(Math.hypot(mx-S.L.tent[0],y-S.L.tent[1])<190||Math.hypot(mx-S.hero.x,y-S.hero.y)<150);k++){mx=70+Math.random()*400}
+S.mobs.push({x:mx,y,zone,ty,name:S.M.mobs[types.indexOf(ty)%4],hp,max:hp,t:Math.random()*9,shoot:2.2,hit:0})}
+function costTool(){const n=S.tool;return n>=3?null:{a:8+n*8+S.level*2,b:6+n*7+S.level*2,c:4+n*6+S.level}}
+function costGate(z){const k=S.level;return z===1?{a:10+k*3,b:8+k*2}: {a:14+k*3,b:12+k*3,c:10+k*2}}
 function canPay(c){const r=S.M.res;return(!c.a||S.res[r[0].k]>=c.a)&&(!c.b||S.res[r[1].k]>=c.b)&&(!c.c||S.res[r[2].k]>=c.c)}
 function pay(c){const r=S.M.res;if(c.a)S.res[r[0].k]-=c.a;if(c.b)S.res[r[1].k]-=c.b;if(c.c)S.res[r[2].k]-=c.c}
 function costTxt(c){const r=S.M.res;let s=[];if(c.a)s.push(r[0].i+c.a+' '+r[0].n);if(c.b)s.push(r[1].i+c.b+' '+r[1].n);if(c.c)s.push(r[2].i+c.c+' '+r[2].n);return s.join(' + ')}
@@ -88,34 +170,47 @@ function closePanel(){$('panel').classList.add('hidden');if(S)S.paused=false}
 function levelUp(){snd(880,.25,'triangle',.08);const opts=[['❤️ +25 Vida máxima e cura total',()=>{S.hero.maxhp+=25;S.hero.hp=S.hero.maxhp}],['⚔️ +4 Dano da espada',()=>S.hero.dmg+=4],['👟 +15% Velocidade e +6 Energia',()=>{S.hero.speed*=1.15;S.hero.maxen+=6;S.hero.en=S.hero.maxen}]];
 panel('<h2>⭐ Nível '+S.hero.lv+'! Escolha 1 habilidade</h2>'+opts.map((o,i)=>'<button class="btn" data-lv="'+i+'">'+o[0]+'</button>').join(''));
 document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{opts[+b.dataset.lv][1]();S.skills.push(opts[+b.dataset.lv][0]);closePanel();toast('Habilidade aprendida!')})}
-function openCase(reason){const c=S.M.cases[S.caseIdx%S.M.cases.length];S.caseIdx++;
-panel('<h2>🩺 Caso clínico — '+S.M.title+'</h2><p>'+(reason||'')+'</p><p><b>'+c[0]+'</b></p>'+[1,2,3].map(i=>'<button class="btn alt" data-case="'+(i-1)+'">'+c[i]+'</button>').join('')+'<p><small>Acertar desbloqueia bônus real: energia cheia + desconto na próxima melhoria.</small></p>');
+function pickCase(){const bank=S.M.cases;if(S.usedCases.length>=bank.length)S.usedCases=S.lastCase>=0?[S.lastCase]:[];
+const want=Math.min(5,S.level+Math.floor(S.casesOk/4));let best=null,bestScore=1e9;
+bank.forEach((c,i)=>{if(S.usedCases.includes(i))return;const diff=1+Math.floor(i/6);const score=Math.abs(diff-want)*10+Math.random()*6;if(score<bestScore){bestScore=score;best=i}});
+S.usedCases.push(best);S.lastCase=best;return bank[best]}
+function openCase(reason){const c=pickCase();const diff=1+Math.floor(S.lastCase/6);
+panel('<h2>🩺 '+(diff>=4?'Caso clínico difícil':diff>=3?'Caso clínico':'Pergunta')+' — Nível '+S.level+'</h2><p>'+(reason||'')+'</p><p><b>'+c[0]+'</b></p>'+[1,2,3].map(i=>'<button class="btn alt" data-case="'+(i-1)+'">'+c[i]+'</button>').join('')+'<p><small>Sem repetir até esgotar o banco ('+S.usedCases.length+'/'+S.M.cases.length+'). Acertar: escolha espada, vida ou velocidade.</small></p>');
 document.querySelectorAll('[data-case]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.case===c[4];
-if(ok){S.casesOk++;S.hero.en=S.hero.maxen;S.hero.hp=Math.min(S.hero.maxhp,S.hero.hp+25);S.discount=true;snd(990,.3,'triangle',.09)}else snd(180,.3,'sawtooth',.06);
-panel('<h2>'+(ok?'✅ Correto!':'❌ Não foi dessa vez')+'</h2><p>'+c[5]+'</p><p>'+(ok?'Energia restaurada, +25 vida e desconto ativo.':'Sem punição dura — o caso volta depois.')+'</p><button class="btn" id="okCase">Continuar</button>');
-$('okCase').onclick=closePanel})}
-function openTent(){const tc=costTool();let h='<h2>⛺ Barraca — '+S.M.npc+'</h2><p>⚔️ '+S.M.tools[S.tool]+' (dano '+S.hero.dmg+') · 🪙 '+S.coins+'</p>';
+if(!ok){snd(180,.3,'sawtooth',.06);panel('<h2>❌ Não foi dessa vez</h2><p>'+c[5]+'</p><p>Sem punição dura.</p><button class="btn" id="okCase">Continuar</button>');$('okCase').onclick=closePanel;return}
+S.casesOk++;S.hero.en=S.hero.maxen;snd(990,.3,'triangle',.09);
+panel('<h2>✅ Correto!</h2><p>'+c[5]+'</p><p><b>Escolha sua recompensa:</b></p><button class="btn" data-rw="sword">⚔️ Espada melhor</button><button class="btn" data-rw="life">❤️ +25 vida máxima e cura</button><button class="btn" data-rw="speed">👟 +12% velocidade</button>');
+document.querySelectorAll('[data-rw]').forEach(rb=>rb.onclick=()=>{const k=rb.dataset.rw;
+if(k==='sword'){const cur=S.sword.rarity;equipSword(makeSword(Math.min(3,cur+(Math.random()<.4?1:0)),S.level+1),'recompensa do caso')}
+else if(k==='life'){S.hero.maxhp+=25;S.hero.hp=S.hero.maxhp;toast('❤️ Vida máxima '+S.hero.maxhp)}
+else{S.hero.speed=Math.round(S.hero.speed*1.12);toast('👟 Velocidade '+S.hero.speed)}
+closePanel()})})}
+function openTent(){const tc=costTool();let h='<h2>⛺ Barraca — '+S.M.npc+'</h2><p>⚔️ '+S.sword.name+' ('+RAR[S.sword.rarity].n+', dano '+S.hero.dmg+', vel. '+S.sword.spd+') · 🪙 '+S.coins+'</p>';
 if(tc){const c=S.discount?{a:Math.ceil((tc.a||0)*.7),b:Math.ceil((tc.b||0)*.7),c:Math.ceil((tc.c||0)*.7)}:tc;
 h+='<button class="btn" id="upTool" '+(canPay(c)?'':'disabled')+'>Melhorar p/ '+S.M.tools[S.tool+1]+'<br><small>'+costTxt(c)+(S.discount?' (desconto do caso!)':'')+'</small></button>'}
-else h+='<p>Espada no nível máximo!</p>';
+else h+='<p>Melhoria da barraca no máximo — busque drops melhores!</p>';
 S.M.builds.forEach((b,i)=>{const lvl=S.builds[i],cost=15+lvl*15;h+='<button class="btn alt" data-build="'+i+'" '+(lvl>=3||S.coins<cost?'disabled':'')+'>'+b+' Nv.'+lvl+'/3 — 🪙'+cost+'<br><small>'+['Cura perto da barraca','+20 vida máxima','Coleta +1 recurso'][i]+'</small></button>'});
 h+='<button class="btn" id="restBtn">Descansar (caso clínico = energia+vida)</button><button class="btn alt" id="closeBtn">Voltar ao jogo</button>';
 panel(h);
-const up=$('upTool');if(up)up.onclick=()=>{const c=S.discount?{a:Math.ceil((tc.a||0)*.7),b:Math.ceil((tc.b||0)*.7),c:Math.ceil((tc.c||0)*.7)}:tc;pay(c);S.discount=false;S.tool++;S.hero.dmg+=7;snd(760,.35,'triangle',.09);burst(S.hero.x,S.hero.y-40,'#ffd166',24);closePanel();toast('⚔️ Nova espada: '+S.M.tools[S.tool])};
+const up=$('upTool');if(up)up.onclick=()=>{const c=S.discount?{a:Math.ceil((tc.a||0)*.7),b:Math.ceil((tc.b||0)*.7),c:Math.ceil((tc.c||0)*.7)}:tc;pay(c);S.discount=false;S.tool++;equipSword(makeSword(Math.min(3,S.tool),S.level),'melhoria da barraca');snd(760,.35,'triangle',.09);burst(S.hero.x,S.hero.y-40,'#ffd166',24);closePanel();toast('⚔️ Nova espada: '+S.M.tools[S.tool])};
 document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>{const i=+b.dataset.build,cost=15+S.builds[i]*15;S.coins-=cost;S.builds[i]++;if(i===1){S.hero.maxhp+=20;S.hero.hp+=20}snd(660,.3,'triangle',.08);openTent()});
 $('restBtn').onclick=()=>openCase(S.M.npc+': “Descansa e pensa neste caso.”');
 $('closeBtn').onclick=closePanel}
 function openGate(z){const c=costGate(z);panel('<h2>🚧 '+(z===1?'Floresta':'Portal do Chefe')+' bloqueada</h2><p>Para abrir precisa: <b>'+costTxt(c)+'</b></p><p>Você tem: '+S.M.res.map(r=>r.i+S.res[r.k]).join(' ')+'</p>'+(z===2&&S.tool<2?'<p>⚠️ Recomendado espada nível 2+ antes do chefe.</p>':'')+'<button class="btn" id="gateBtn" '+(canPay(c)?'':'disabled')+'>Abrir área</button><button class="btn alt" id="gateClose">Voltar</button>');
 $('gateBtn').onclick=()=>{pay(c);S.zone=z+1;snd(520,.4,'triangle',.09);closePanel();toast(z===1?'🌲 Floresta aberta! Monstros mais fortes.':'🌀 Portal aberto! O chefe aguarda...');if(z===2)spawnBoss()};
 $('gateClose').onclick=closePanel}
-function spawnBoss(){S.boss={x:270,y:150,hp:420+S.ng*160,max:420+S.ng*160,t:0,phase:1,tele:[],teleT:3,sumT:9,hit:0};toast('👹 '+S.M.boss+' apareceu! Desvie dos círculos vermelhos!')}
-function die(){const h=S.hero;S.M.res.forEach(r=>S.res[r.k]=Math.floor(S.res[r.k]*.7));h.hp=h.maxhp;h.en=h.maxen;h.x=285;h.y=775;target=null;snd(140,.6,'sawtooth',.08);
+function spawnBoss(){S.boss={x:S.L.portal[0],y:150,hp:420+(S.level-1)*180,max:420+(S.level-1)*180,t:0,phase:1,tele:[],teleT:3,sumT:9,hit:0};toast('👹 '+S.M.boss+' apareceu! Desvie dos círculos vermelhos!')}
+function die(){const h=S.hero;S.M.res.forEach(r=>S.res[r.k]=Math.floor(S.res[r.k]*.7));h.hp=h.maxhp;h.en=h.maxen;h.x=S.L.tent[0]+40;h.y=775;h.vx=h.vy=0;target=null;snd(140,.6,'sawtooth',.08);
 panel('<h2>💀 Você caiu!</h2><p>Acordou na barraca e perdeu 30% dos recursos. Melhore a espada, descanse e tente de novo — o chefe não perdoa.</p><button class="btn" id="dieOk">Levantar</button>');$('dieOk').onclick=closePanel}
-function win(){S.over=true;const mins=Math.max(1,Math.round(S.t/60));panel('<h2>🏆 '+S.M.boss+' derrotado!</h2><p>Tempo: ~'+mins+' min · Nível '+S.hero.lv+' · Monstros '+S.kills+' · Casos certos '+S.casesOk+'</p><p><b>Revisão:</b> '+(S.mode==='fono'?'anteriorização, órgão de Corti, CAP abdutor, aspiração, VII, V3, disfonia alerta e tosse protetora.':'Cobb ≥10°, Schroth (respiração, elongação, deflexão), bandeiras vermelhas, core, RPG e disco.')+'</p><button class="btn" id="ngBtn">⛵ Próxima ilha (mais difícil)</button><button class="btn alt" id="menuBtn">Trocar de modo</button>');
-$('ngBtn').onclick=()=>newGame(S.mode,S.ng+1);$('menuBtn').onclick=()=>{closePanel();$('menu').classList.remove('hidden');S=null}}
+function win(){S.over=true;saveUnlock(S.mode,S.level+1);const mins=Math.max(1,Math.round(S.t/60));
+const reward=makeSword(S.level>=4?3:2,S.level);equipSword(reward,'recompensa do chefe');
+panel('<h2>🏆 Nível '+S.level+' vencido!</h2><p>'+S.M.boss+' derrotado · Tempo ~'+mins+' min · Casos certos '+S.casesOk+'</p><p>⚔️ Ganhou <b>'+reward.name+' ('+RAR[reward.rarity].n+', dano '+reward.dmg+')</b></p>'+(S.level<5?'<p>🗺️ Desbloqueou o Nível '+(S.level+1)+': '+LEVELS[S.level].name+' — mapa novo, monstros e perguntas mais difíceis!</p><button class="btn" id="nextBtn">▶ Próximo nível</button>':'<p>👑 Você venceu os 5 níveis!</p>')+'<button class="btn alt" id="againBtn">Repetir nível</button><button class="btn alt" id="menuBtn">Trocar assunto/nível</button>');
+const nb=$('nextBtn');if(nb)nb.onclick=()=>{selLevel=S.level+1;newGame(S.mode,S.level+1)};
+$('againBtn').onclick=()=>newGame(S.mode,S.level);
+$('menuBtn').onclick=()=>{closePanel();refreshMenu();$('menu').classList.remove('hidden');S=null}}
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function hurtHero(d){const h=S.hero;if(h.inv>0||S.over)return;h.hp-=d;h.inv=.7;S.combo=0;float('-'+d,h.x,h.y-70,'#ff5a5a');burst(h.x,h.y-30,'#ff5a5a',8);snd(160,.18,'sawtooth',.07);if(h.hp<=0)die()}
-function swingAt(tx,ty){const h=S.hero;if(h.cool>0)return;h.cool=.42;h.swing=.28;h.face=tx>=h.x?1:-1;snd(520+Math.random()*160,.09,'square',.035)}
+function swingAt(tx,ty){const h=S.hero;if(h.cool>0)return;h.cool=.42/(h.atkSpd||1);h.swing=.28;h.face=tx>=h.x?1:-1;snd(520+Math.random()*160,.09,'square',.035)}
 function hitNode(n){const h=S.hero;if(h.en<1){toast('⚡ Sem '+S.M.energy+'! Volte à barraca ⛺');return}h.en--;n.hp--;n.shake=.25;swingAt(n.x,n.y);
 const crit=Math.random()<.15;if(crit)n.hp--;float(crit?'CRÍTICO!':'✦',n.x,n.y-55,crit?'#ffd166':'#fff');burst(n.x,n.y-30,n.r.c,7);snd(300+Math.random()*200,.1,'square',.05);
 if(n.hp<=0){n.alive=false;n.resp=28;const got=2+(S.builds[2]>0?1:0)+(Math.random()<.3?1:0);S.res[n.r.k]+=got;S.collects++;S.combo++;S.comboT=4;
@@ -126,23 +221,23 @@ function hitMob(m){const h=S.hero;swingAt(m.x,m.y);const crit=Math.random()<.18,
 m.hp-=d;m.hit=.2;float((crit?'💥':'')+d,m.x,m.y-55,crit?'#ffd166':'#fff');burst(m.x,m.y-25,'#c084fc',8);snd(220,.1,'square',.05);
 if(m.hp<=0){S.kills++;S.coins+=6+m.zone*4;gainXP(14+m.zone*6);burst(m.x,m.y-25,'#ffd166',20);float('+🪙',m.x,m.y-75,'#ffd166');
 if(Math.random()<.35){const r=S.M.res[Math.floor(Math.random()*4)];S.res[r.k]+=2;float('+2 '+r.i,m.x,m.y-95,r.c)}
-S.mobs.splice(S.mobs.indexOf(m),1);setTimeout(()=>{if(S&&!S.over)addMob(m.zone)},6000)}}
+if(Math.random()<.45||m.ty==='tank')spawnDrop(m.x,m.y);S.mobs.splice(S.mobs.indexOf(m),1);S.respawnQ.push({zone:m.zone,t:8});float('⏳ respawn 8s',m.x,m.y-100,'#bfe8ff')}}
 function update(dt){if(!S||S.paused||S.over)return;S.t+=dt;const h=S.hero;
-h.cool=Math.max(0,h.cool-dt);h.swing=Math.max(0,h.swing-dt);h.inv=Math.max(0,h.inv-dt);
+h.cool=Math.max(0,h.cool-dt);h.swing=Math.max(0,h.swing-dt);h.inv=Math.max(0,h.inv-dt);h.dodgeCool=Math.max(0,h.dodgeCool-dt);h.dodgeT=Math.max(0,h.dodgeT-dt);
 if(S.comboT>0){S.comboT-=dt;if(S.comboT<=0)S.combo=0}
 h.en=Math.min(h.maxen,h.en+dt*.12);
-if(S.builds[0]>0&&Math.hypot(h.x-120,h.y-800)<110)h.hp=Math.min(h.maxhp,h.hp+dt*4*S.builds[0]);
+if(S.builds[0]>0&&Math.hypot(h.x-S.L.tent[0],h.y-800)<110)h.hp=Math.min(h.maxhp,h.hp+dt*4*S.builds[0]);
 // movement
 let mvx=0,mvy=0;
 if(pointer&&joy){const dx=pointer.x-joy.x,dy=pointer.y-joy.y,d=Math.hypot(dx,dy);if(d>12){mvx=dx/d;mvy=dy/d}}
 else if(target){const dx=target.x-h.x,dy=target.y-h.y,d=Math.hypot(dx,dy);if(d<10)target=null;else{mvx=dx/d;mvy=dy/d}}
-if(mvx||mvy){h.face=mvx>=0?1:-1;h.walk+=dt*11;let nx=h.x+mvx*h.speed*dt,ny=h.y+mvy*h.speed*dt;
+const spd=h.speed*(h.dodgeT>0?2.1:1);h.vx+=(mvx*spd-h.vx)*Math.min(1,dt*10);h.vy+=(mvy*spd-h.vy)*Math.min(1,dt*10);
+if(Math.hypot(h.vx,h.vy)>8){if(mvx)h.face=mvx>=0?1:-1;h.walk+=dt*Math.hypot(h.vx,h.vy)/17;let nx=h.x+h.vx*dt,ny=h.y+h.vy*dt;
 nx=Math.max(45,Math.min(495,nx));ny=Math.max(70,Math.min(900,ny));
-// gates
 if(S.zone<2&&h.y>=640&&ny<640)ny=640; if(S.zone<3&&h.y>=360&&ny<360)ny=360;
 h.x=nx;h.y=ny}
 // interactions prompts
-S.nearTent=Math.hypot(h.x-120,h.y-800)<85;
+S.nearTent=Math.hypot(h.x-S.L.tent[0],h.y-800)<95;
 S.nearGate=(S.zone===1&&Math.abs(h.y-640)<42)?1:(S.zone===2&&Math.abs(h.y-360)<42)?2:0;
 // nodes respawn + auto cut
 for(const n of S.nodes){n.shake=Math.max(0,n.shake-dt);if(!n.alive){n.resp-=dt;if(n.resp<=0){n.alive=true;n.hp=n.max}continue}
@@ -154,9 +249,9 @@ if(d<300){if(m.ty==='flee'){m.x-=dx*sp*dt;m.y-=dy*sp*dt}
 else if(m.ty==='shooter'){if(d>190){m.x+=dx*sp*dt;m.y+=dy*sp*dt}m.shoot-=dt;if(m.shoot<=0&&d<320){m.shoot=2.4;S.projs.push({x:m.x,y:m.y-30,vx:dx*230,vy:dy*230,life:2});snd(340,.12,'square',.04)}}
 else{m.x+=dx*sp*dt;m.y+=dy*sp*dt}}
 else{m.x+=Math.sin(m.t*.8)*18*dt;m.y+=Math.cos(m.t*.6)*14*dt}
-m.x=Math.max(45,Math.min(495,m.x));m.y=Math.max(70,Math.min(900,m.y));
+m.x=Math.max(45,Math.min(495,m.x));const zb=[[645,900],[365,635],[75,355]][m.zone];m.y=Math.max(zb[0],Math.min(zb[1],m.y));
 if(d<58&&h.cool<=0)hitMob(m);
-if(d<42)hurtHero(m.ty==='tank'?16:9+m.zone*3)}
+if(d<42)hurtHero((m.ty==='tank'?16:9+m.zone*3)+S.level-1)}
 // projectiles
 for(const p of[...S.projs]){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(Math.hypot(p.x-h.x,p.y-(h.y-30))<26){hurtHero(11);p.life=0}if(p.life<=0)S.projs.splice(S.projs.indexOf(p),1)}
 // boss
@@ -169,10 +264,16 @@ b.sumT-=dt;if(b.sumT<=0&&b.phase>1){b.sumT=11;addMob(2);toast('👹 O chefe cham
 if(d<78&&h.cool<=0){swingAt(b.x,b.y);const crit=Math.random()<.18,dd=Math.round(h.dmg*(crit?1.8:1));b.hp-=dd;b.hit=.2;float((crit?'💥':'')+dd,b.x,b.y-80,crit?'#ffd166':'#fff');burst(b.x,b.y-40,'#c084fc',10);
 if(b.hp<=0){S.boss=null;S.coins+=80;burst(b.x,b.y,'#ffd166',50);win()}}
 if(d<52)hurtHero(18)}
+// sword drops
+S.nearDrop=null;for(const d of[...S.drops]){d.t+=dt;d.life-=dt;if(d.life<=0){S.drops.splice(S.drops.indexOf(d),1);continue}
+if(Math.hypot(h.x-d.x,h.y-d.y)<52){if(swordScore(d.sword)>swordScore(S.sword)){equipSword(d.sword,'drop melhor equipado');S.drops.splice(S.drops.indexOf(d),1)}else S.nearDrop=d}}
+const pb=$('pickBtn');if(S.nearDrop){pb.classList.remove('hidden');pb.textContent='⚔️ Pegar '+S.nearDrop.sword.name+' ('+RAR[S.nearDrop.sword.rarity].n+' dano '+S.nearDrop.sword.dmg+' vs seu '+S.sword.dmg+')'}else pb.classList.add('hidden');
+// monster respawn rules: 8s, cap per zone, far from tent/hero (addMob), boss never respawns in-level
+for(const q of[...S.respawnQ]){q.t-=dt;if(q.t<=0){S.respawnQ.splice(S.respawnQ.indexOf(q),1);if(S.mobs.filter(m=>m.zone===q.zone).length<mobCap(q.zone))addMob(q.zone)}}
 // events / chest
 S.eventT-=dt;if(S.eventT<=0){S.eventT=36+Math.random()*22;const ev=Math.random();
 if(ev<.35){const r=S.M.res[Math.floor(Math.random()*4)];S.res[r.k]+=4;toast('🌧️ Chuva de '+r.n+'! +4 '+r.i);burst(h.x,h.y-60,r.c,26)}
-else if(ev<.65){S.coins+=18;toast('🧰 Baú surpresa! +18🪙');snd(880,.3,'triangle',.08)}
+else if(ev<.65){S.coins+=18;toast('🧰 Baú surpresa! +18🪙');snd(880,.3,'triangle',.08);if(Math.random()<.6)spawnDrop(h.x+50,h.y)}
 else if(ev<.85){toast('⭐ '+S.M.npc+': “Responde um caso e ganha desconto!”');setTimeout(()=>{if(S&&!S.paused&&!S.over)openCase(S.M.npc+' pede ajuda:')},600)}
 else{addMob(Math.min(2,S.zone-1));toast('🌑 Onda de monstros!')}}
 for(const p of[...S.parts]){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;p.life-=dt;if(p.life<=0)S.parts.splice(S.parts.indexOf(p),1)}
@@ -185,16 +286,19 @@ function shadow(px,py,w){x.fillStyle='#0003';x.beginPath();x.ellipse(px,py,w,w*.
 function spr(img,px,py,w,h,flip){if(!img||!img.complete||!img.naturalWidth)return false;x.save();x.translate(px,py);if(flip)x.scale(-1,1);x.drawImage(img,-w/2,-h,w,h);x.restore();return true}
 function draw(){x.clearRect(0,0,W,H);
 if(IMG.bg.complete&&IMG.bg.naturalWidth)x.drawImage(IMG.bg,0,0,W,H);else{x.fillStyle='#1593d6';x.fillRect(0,0,W,H)}
+if(S){x.fillStyle=S.L.tint;x.fillRect(0,0,W,H);drawLevelDecor()}
 if(!S)return;
-spr(IMG.portal,270,255,150,154);
-spr(IMG.tent,118,838,178,184);
-spr(IMG.bia,478,838,62,84);label(S.M.npc,478,852,15,'#fff');
-if(S.nearTent)label('⛺ Toque no botão ⛺',270,735,19,'#ffd166');
-if(S.nearGate)label('🚧 Toque no botão 🚧',270,318,19,'#ffd166');
+spr(IMG.portal,S.L.portal[0],S.L.portal[1],150,154);
+spr(IMG.tent,S.L.tent[0],S.L.tent[1],178,184);
+const npcX=S.L.tent[0]>270?62:478;spr(IMG.bia,npcX,838,62,84);label(S.M.npc,npcX,852,15,'#fff');
+if(S.nearTent)label('⛺ Toque no botão rosa ⛺',270,735,19,'#ffd166');
+if(S.nearGate)label('🚧 Toque no botão rosa 🚧',270,318,19,'#ffd166');
+for(const d of S.drops)drawDrop(d);
 const ents=[...S.nodes.filter(n=>n.alive).map(n=>({y:n.y,f:()=>drawNode(n)})),...S.mobs.filter(m=>m.zone<S.zone).map(m=>({y:m.y,f:()=>drawMob(m)})),{y:S.hero.y,f:drawHero}];
 if(S.boss)ents.push({y:S.boss.y,f:drawBoss});
 ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
-if(S.zone<3)drawGate(345,'Melhore 2 ferramentas');
+for(const n of S.nodes)if(!n.alive)label('⏳'+Math.ceil(n.resp)+'s',n.x,n.y,16,'#ffffffcc');
+if(S.zone<3)drawGate(345,'Cerca do portal — toque 🚧');
 for(const p of S.projs){x.fillStyle='#c084fc';x.beginPath();x.arc(p.x,p.y,9,0,7);x.fill()}
 if(S.boss)for(const t of S.boss.tele){x.fillStyle='rgba(255,60,60,.32)';x.beginPath();x.arc(t.x,t.y,t.r,0,7);x.fill();x.strokeStyle='#ff3b3b';x.lineWidth=4;x.stroke();label('!',t.x,t.y+8,26,'#fff')}
 for(const p of S.parts){x.globalAlpha=Math.max(0,p.life*1.7);x.fillStyle=p.color;x.fillRect(p.x-p.r/2,p.y-p.r/2,p.r,p.r)}x.globalAlpha=1;
@@ -202,6 +306,16 @@ for(const f of S.floats){x.globalAlpha=Math.min(1,f.life);label(f.txt,f.x,f.y,19
 if(joy&&pointer){x.strokeStyle='#fff9';x.lineWidth=4;x.beginPath();x.arc(joy.x,joy.y,44,0,7);x.stroke();x.fillStyle='#fffb';x.beginPath();x.arc(pointer.x,pointer.y,20,0,7);x.fill()}
 if(target)label('✦',target.x,target.y,28,'#ffd166');
 drawHUD()}
+function drawLevelDecor(){const lv=S.level;
+if(lv===2){spr(IMG.tree,60,760,110,125);spr(IMG.tree,490,180,110,125)}
+else if(lv===3){x.fillStyle='rgba(56,189,248,.55)';x.beginPath();x.ellipse(270,520,120,52,0,0,7);x.fill();x.strokeStyle='#e0f2fe';x.lineWidth=4;x.stroke()}
+else if(lv===4){x.fillStyle='#9ca3af';[[70,640],[440,640],[90,360],[420,360]].forEach(p=>{x.fillRect(p[0],p[1],34,64);x.fillStyle='#6b7280';x.fillRect(p[0]-4,p[1]-10,42,14);x.fillStyle='#9ca3af'})}
+else if(lv===5){x.strokeStyle='#f97316';x.lineWidth=5;x.beginPath();x.moveTo(60,760);x.lineTo(150,700);x.lineTo(210,730);x.moveTo(480,640);x.lineTo(400,590);x.stroke();x.fillStyle='#f97316';x.beginPath();x.ellipse(120,725,22,8,0,0,7);x.ellipse(440,615,22,8,0,0,7);x.fill();label('⭐',90,180,24,'#fff');label('⭐',460,150,20,'#fff')}}
+function drawDrop(d){const bob=Math.sin(d.t*5)*5;shadow(d.x,d.y+4,26);
+x.save();x.translate(d.x,d.y-26+bob);x.rotate(-.7);x.shadowColor=d.sword.color;x.shadowBlur=16;
+x.fillStyle='#6b4423';x.fillRect(-16,-4,18,8);x.fillStyle='#f4c542';x.fillRect(0,-11,6,22);
+x.fillStyle=d.sword.color;x.beginPath();x.moveTo(6,-7);x.lineTo(6+d.sword.len,-2);x.lineTo(6,6);x.closePath();x.fill();x.strokeStyle='#0b1728';x.lineWidth=2;x.stroke();x.restore();
+label(RAR[d.sword.rarity].n+' ⚔️'+d.sword.dmg,d.x,d.y+24,14,d.sword.color)}
 function drawGate(y,t){label(t,270,y-28,20,'#fff');x.fillStyle='#8a5a33';for(let i=0;i<9;i++)x.fillRect(78+i*48,y-18,11,44);x.fillRect(70,y-6,400,11);x.fillRect(70,y+12,400,9)}
 function drawNode(n){const sh=n.shake>0?(Math.random()-.5)*7:0,px=n.x+sh,py=n.y;shadow(px,py+4,34);
 const img=n.r.kind==='fruit'?IMG.orange_tree:n.r.kind==='tree'?IMG.tree:n.r.kind==='rock'?IMG.rock:IMG.crystal;
@@ -214,8 +328,8 @@ function drawSword(px,py,face){const h=S.hero,sw=h.swing>0?Math.sin((0.28-h.swin
 x.save();x.translate(px,py);x.scale(face,1);x.rotate(-.55-sw*1.45);
 if(sw>0){x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=7;x.beginPath();x.arc(10,0,52,-1.1,.7);x.stroke()}
 x.fillStyle='#6b4423';x.fillRect(-4,-4,18,8);x.fillStyle='#f4c542';x.fillRect(12,-11,6,22);
-x.fillStyle=S.tool>=3?'#c084fc':S.tool>=2?'#7fd4f7':S.tool>=1?'#e5e7eb':'#c98d54';
-x.beginPath();x.moveTo(18,-7);x.lineTo(66,-2);x.lineTo(18,6);x.closePath();x.fill();x.strokeStyle='#0b1728';x.lineWidth=2;x.stroke();x.restore()}
+x.shadowColor=S.sword.color;x.shadowBlur=S.sword.rarity>=2?14:0;x.fillStyle=S.sword.color;
+x.beginPath();x.moveTo(18,-7);x.lineTo(18+S.sword.len,-2);x.lineTo(18,6);x.closePath();x.fill();x.strokeStyle='#0b1728';x.lineWidth=2;x.stroke();x.restore()}
 function drawHero(){const h=S.hero;shadow(h.x,h.y+4,28);
 if(h.inv>0&&Math.floor(S.t*14)%2===0)x.globalAlpha=.45;
 const moving=pointer||target,fr=moving?Math.floor(h.walk)%4:0;
@@ -243,8 +357,8 @@ pill(8,64,104,42);label('))) '+S.res[S.M.res[1].k],60,92,19,'#fff');
 pill(120,64,96,42);spr(IMG.orange,148,102,30,34);label(''+S.res[S.M.res[3].k],188,92,19,'#fff');
 pill(224,64,132,42);label('Moedas '+S.coins,290,92,18,'#ffd166');
 pill(364,64,168,42);label(S.M.energy+' '+Math.floor(h.en)+'/'+h.maxen,448,92,16,'#fff');
-let obj;if(S.boss)obj='👹 Derrote '+S.M.boss+'!';
-else if(S.tool<2)obj='Colete e melhore a espada ('+S.tool+'/2)';
+let obj;if(S.boss)obj='Nv.'+S.level+' 👹 Derrote '+S.M.boss+'!';
+else if(S.tool<2)obj='Nv.'+S.level+' · melhore a espada ('+S.tool+'/2)';
 else if(S.zone<3)obj='Abra a cerca do portal 🚧';
 else obj='Entre no portal e derrote o chefe!';
 x.fillStyle='#fff3d6';rr(52,112,436,40,14);x.fill();x.strokeStyle='#0b1728';x.lineWidth=3;x.stroke();x.font='900 18px system-ui';x.textAlign='center';x.fillStyle='#213047';x.fillText(obj,270,138);
@@ -255,26 +369,31 @@ x.fillStyle='#14243a';rr(6,856,528,98,18);x.fill();x.strokeStyle='#0b1728';x.lin
 const slotImgs=[IMG.bubble,IMG.note,IMG.orange,null,IMG.chest],cols=['#a85a4a','#159a9c','#58b72e','#a87a52','#8b5cf6'];
 const counts=[S.res[S.M.res[0].k],S.res[S.M.res[2].k],S.res[S.M.res[3].k],null,S.coins];
 for(let i=0;i<5;i++){const px=16+i*104;x.fillStyle=cols[i];rr(px,868,92,74,14);x.fill();x.strokeStyle='#0b1728';x.lineWidth=3;x.stroke();
-if(i===3){label('⚔️',px+46,908,34,'#fff');label('Nv.'+S.tool,px+46,936,17,'#fff')}
+if(i===3){label('⚔️',px+46,908,34,'#fff');label(RAR[S.sword.rarity].n+' '+S.sword.dmg,px+46,936,15,S.sword.color)}
 else{spr(slotImgs[i],px+46,922,52,48);label(''+counts[i],px+76,888,18,'#fff')}}
-const act=S.nearGate?'🚧':'⛺';x.fillStyle='#e75480';x.beginPath();x.arc(418,812,34,0,7);x.fill();x.strokeStyle='#0b1728';x.lineWidth=4;x.stroke();label(act,418,824,28,'#fff')}
+const ab=$('actBtn'),want=S.nearGate?'🚧':'⛺';if(ab.textContent!==want)ab.textContent=want}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.033,Math.max(0,(now-last)/1000));last=now;try{update(dt);draw()}catch(e){}}
 requestAnimationFrame(loop);
 // controls (v3 corrected: touch+pointer+mouse, tap-to-go, drag joystick)
 function pos(e){const r=cv.getBoundingClientRect(),t=e.touches?e.touches[0]:e.changedTouches?e.changedTouches[0]:e;
 return{x:(t.clientX-r.left)/r.width*W,y:(t.clientY-r.top)/r.height*H}}
-let downAt=0,downPos=null;
+let downAt=0,downPos=null,lastTap=0;
+function doDodge(){if(!S||S.paused||S.hero.dodgeCool>0)return;S.hero.dodgeT=.22;S.hero.dodgeCool=1.1;S.hero.inv=Math.max(S.hero.inv,.3);snd(700,.12,'triangle',.06);burst(S.hero.x,S.hero.y-20,'#bfe8ff',10)}
 function onDown(e){if(!S||S.paused)return;const p=pos(e);
-if(Math.hypot(p.x-418,p.y-812)<42){if(S.nearGate)openGate(S.nearGate);else openTent();e.preventDefault();return}
 pointer=p;joy=p;downPos=p;downAt=performance.now();target=null;e.preventDefault()}
 function onMove(e){if(!pointer)return;pointer=pos(e);e.preventDefault()}
 function onUp(e){if(!S||S.paused){pointer=null;joy=null;return}const p=pos(e);
-if(downPos&&Math.hypot(p.x-downPos.x,p.y-downPos.y)<18&&performance.now()-downAt<350)target={x:p.x,y:p.y};
+if(downPos&&Math.hypot(p.x-downPos.x,p.y-downPos.y)<18&&performance.now()-downAt<350){const now=performance.now();if(now-lastTap<380)doDodge();lastTap=now;target={x:p.x,y:p.y}}
 pointer=null;joy=null;downPos=null;e.preventDefault()}
 cv.addEventListener('touchstart',onDown,{passive:false});cv.addEventListener('touchmove',onMove,{passive:false});cv.addEventListener('touchend',onUp,{passive:false});
 cv.addEventListener('pointerdown',onDown);cv.addEventListener('pointermove',onMove);cv.addEventListener('pointerup',onUp);
-$('mFono').onclick=()=>newGame('fono');$('mFisio').onclick=()=>newGame('fisio');
+$('mFono').onclick=()=>newGame('fono',selLevel);$('mFisio').onclick=()=>newGame('fisio',selLevel);
+$('actBtn').onclick=()=>{if(!S||S.paused)return;if(S.nearGate)openGate(S.nearGate);else openTent()};
+$('dodgeBtn').onclick=doDodge;
+$('pickBtn').onclick=()=>{if(S&&S.nearDrop){equipSword(S.nearDrop.sword,'pegou o drop');S.drops.splice(S.drops.indexOf(S.nearDrop),1);S.nearDrop=null;$('pickBtn').classList.add('hidden')}};
+$('helpBtn').onclick=()=>{if(!S)return;panel('<h2>? Regras — monstros e respawn</h2><p>👹 <b>Persegue</b> encosta e machuca · 🏹 <b>Atira</b> de longe · 💨 <b>Foge</b> (vale drop bom) · 🛡️ <b>Tanque</b> lento e forte, sempre dropa espada.</p><p>⏳ Monstro morto volta em <b>8s</b>, longe da barraca e de você, com limite por área. Não atravessa cerca fechada. Chefe <b>não</b> volta no mesmo nível.</p><p>💀 Se você cair: acorda na barraca e perde <b>30%</b> dos recursos. ⚔️ Drops somem em 45s. 💨 Esquiva: botão azul ou toque duplo.</p><button class="btn" id="helpOk">Entendi</button>');$('helpOk').onclick=closePanel};
+refreshMenu();
 draw();
-$('toMenu').onclick=()=>{if(S)S.paused=true;$('menu').classList.remove('hidden')};
-newGame('fono');S.paused=true;$('menu').classList.remove('hidden');
+$('toMenu').onclick=()=>{if(S)S.paused=true;refreshMenu();$('menu').classList.remove('hidden')};
+newGame('fono',1);S.paused=true;refreshMenu();$('menu').classList.remove('hidden');
 </script></body></html>
